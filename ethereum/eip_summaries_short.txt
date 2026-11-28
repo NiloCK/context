@@ -4154,7 +4154,7 @@ CREATED: 2026-04-24
 REQUIRES: 
 
 SUMMARY:
-Define `REORG_RETENTION_WINDOW = 262_144` blocks (8192 epochs × 32 slots, ~36.4 days) and require EL clients to keep recent state reconstructible (via snapshots, reverse
+Define `REORG_RETENTION_WINDOW = 262_144` blocks (8192 epochs × 32 slots, ~36.4 days) and require EL clients to keep enough recent state (via snapshots, reverse
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "SHOULD", and "MAY" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174).
