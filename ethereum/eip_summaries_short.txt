@@ -1620,7 +1620,7 @@ A replacement for `GetNodeData` is available in the [snap protocol](https://gith
 === EIP-7773 ===
 TITLE: Hardfork Meta - Glamsterdam
 TYPE: Meta 
-STATUS: Review
+STATUS: Last Call
 CREATED: 2024-09-26
 REQUIRES: 7, 6, 0, 7, ,,  , 7, 7, 2, 3
 
@@ -4229,7 +4229,7 @@ The gas cost of 2 per word was chosen to account for: 1. The additional disk I/O
 === EIP-7916 ===
 TITLE: SSZ ProgressiveList
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2025-03-24
 REQUIRES: 
 
@@ -5022,6 +5022,26 @@ RATIONALE:
 Even if `IMPERSONATECALL` requires hashing 3 words, implying an additional cost of 180 gas, we think the benefit of accounting for hashing doesn't not
 
 
+=== EIP-8526 ===
+TITLE: SSZ Keccak Merkleization
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-11-30
+REQUIRES: 7, 4, 9, 5, ,,  , 7, 9, 1, 6, ,,  , 8, 0, 1, 6
+
+SUMMARY:
+This EIP introduces a `hash` keyword for composite [Simple Serialize (SSZ)](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/simple-serialize.md) types that names the hash function of their [Merkleization](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/simple-serialize.md#merkleization), and defines Keccak-256 as
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
+
+MOTIVATION:
+SSZ Merkleization is based on SHA-256, the `hash` function of the consensus specifications. The execution layer commits to its state, transactions, receipts and blocks
+
+RATIONALE:
+### Why is the hash function bound to the type? An object has a single `hash_tree_root`, independent of where it is used: an object
+
+
 === EIP-695 ===
 TITLE: Create `eth_chainId` method for JSON-RPC
 TYPE: Standards Track Interface
@@ -5392,7 +5412,7 @@ REQUIRES:
 === EIP-7495 ===
 TITLE: SSZ ProgressiveContainer
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2023-08-18
 REQUIRES: 7916
 
@@ -8324,7 +8344,7 @@ The Falcon signature scheme was selected as a NIST-standardized post-quantum cry
 === EIP-7688 ===
 TITLE: Forward Compatible Consensus Data Structures
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2024-04-15
 REQUIRES: 7, 4, 9, 5, ,,  , 7, 6, 0, 7, ,,  , 7, 9, 1, 6
 

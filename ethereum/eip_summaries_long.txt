@@ -1620,7 +1620,7 @@ A replacement for `GetNodeData` is available in the [snap protocol](https://gith
 === EIP-7773 ===
 TITLE: Hardfork Meta - Glamsterdam
 TYPE: Meta 
-STATUS: Review
+STATUS: Last Call
 CREATED: 2024-09-26
 REQUIRES: 7, 6, 0, 7, ,,  , 7, 7, 2, 3
 
@@ -4229,7 +4229,7 @@ The gas cost of 2 per word was chosen to account for: 1. The additional disk I/O
 === EIP-7916 ===
 TITLE: SSZ ProgressiveList
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2025-03-24
 REQUIRES: 
 
@@ -5022,6 +5022,26 @@ RATIONALE:
 Even if `IMPERSONATECALL` requires hashing 3 words, implying an additional cost of 180 gas, we think the benefit of accounting for hashing doesn't not compensate increasing the complexity of the implementation. We use the zeros32 field to base address derivation in a pre-image of similar size than CREATE2 and reuse the existing address derivation functions. We also avoid worrying about address collisions between EOA derivation (65 bytes pre-image), CREATE derivation (from 23 to 27 bytes pre-image, for a 32bit nonce) and CREATE2 derivation (85 bytes pre-image). An option is to omit the zeros32 field: the resulting length of
 
 
+=== EIP-8526 ===
+TITLE: SSZ Keccak Merkleization
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-11-30
+REQUIRES: 7, 4, 9, 5, ,,  , 7, 9, 1, 6, ,,  , 8, 0, 1, 6
+
+SUMMARY:
+This EIP introduces a `hash` keyword for composite [Simple Serialize (SSZ)](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/simple-serialize.md) types that names the hash function of their [Merkleization](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/simple-serialize.md#merkleization), and defines Keccak-256 as an alternative to SHA-256. The Merkle tree shape and the [generalized indices](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/merkle-proofs.md#generalized-merkle-tree-index) of a type do not depend on its hash function.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### `hash` keyword The notation of every [SSZ composite type](https://github.com/ethereum/consensus-specs/blob/e762dd6e2c45ee05648b5787e7d261279aec226a/ssz/simple-serialize.md#composite-types) is extended with an optional `hash` keyword that names the hash function of its Merkleization: | Type | Notation with `hash` keyword | | - | - | | `Container` | `Container(hash=keccak256)` | | [`ProgressiveContainer(active_fields)`](./eip-7495.md) | `ProgressiveContainer(active_fields, hash=keccak256)` | | `Vector[type, N]` | `Vector(hash=keccak256)[type, N]` | | `List[type, N]` | `List(hash=keccak256)[type, N]` | |
+
+MOTIVATION:
+SSZ Merkleization is based on SHA-256, the `hash` function of the consensus specifications. The execution layer commits to its state, transactions, receipts and blocks with Keccak-256, derives addresses with it, and provides it to smart contracts as the `KECCAK256 (0x20)` instruction. Execution layer data structures can so far adopt SSZ solely with SHA-256. Keccak-256 is a conservative choice for a hash function that Ethereum relies on in the long term: it has a large security margin and a long record of public cryptanalysis. In "PQAI #1" (2026-11-24), researchers of the Ethereum Foundation observe that proof systems over binary
+
+RATIONALE:
+### Why is the hash function bound to the type? An object has a single `hash_tree_root`, independent of where it is used: an object whose type is Merkleized with Keccak-256 keeps its root when it is nested in a container that is Merkleized with SHA-256, e.g., an execution layer object in a consensus layer container. A root that one layer computes can be used by the other layer without hashing the object a second time. ### Why is nothing inferred from the containing type? If the hash function of a container extended to its fields, the same type
+
+
 === EIP-695 ===
 TITLE: Create `eth_chainId` method for JSON-RPC
 TYPE: Standards Track Interface
@@ -5392,7 +5412,7 @@ REQUIRES:
 === EIP-7495 ===
 TITLE: SSZ ProgressiveContainer
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2023-08-18
 REQUIRES: 7916
 
@@ -8324,7 +8344,7 @@ The Falcon signature scheme was selected as a NIST-standardized post-quantum cry
 === EIP-7688 ===
 TITLE: Forward Compatible Consensus Data Structures
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Last Call
 CREATED: 2024-04-15
 REQUIRES: 7, 4, 9, 5, ,,  , 7, 6, 0, 7, ,,  , 7, 9, 1, 6
 
