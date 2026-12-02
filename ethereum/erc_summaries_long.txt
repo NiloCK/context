@@ -86,6 +86,26 @@ RATIONALE:
 <!-- TODO -->
 
 
+=== ERC-8214 ===
+TITLE: Buy Now Pay Later (BNPL)
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-03-31
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 2, 6, 1, 2, ,,  , 3, 0, 0, 9
+
+SUMMARY:
+This ERC defines a standard interface for Buy Now Pay Later (BNPL) installment orders on Ethereum Virtual Machine (EVM)-compatible blockchains. The standard specifies: 1. **Payment authorization abstraction** (`IPaymentAuth`): A pluggable interface decoupling order scheduling from token pull mechanics, with five normative reference implementations covering the full range of [ERC-20](./eip-20.md) approval models — from simple allowances to cryptographically committed variable payment schedules 2. **Operator management** (`IOperatorManager`): Trusted addresses that may trigger installment collection on behalf of merchants without receiving funds 3. **Order lifecycle** (`IBNPL`): A state machine covering order creation, installment collection, early payoff, default, and cancellation 4. **Customer
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. --- ### Part I — Authorization Infrastructure #### IPaymentAuth `IPaymentAuth` is the token authorization abstraction. All token movement in this ERC MUST go through an `IPaymentAuth` implementation. Implementations of `IBNPL` MUST NOT call `IERC20.transferFrom` directly — all pulls are delegated to the configured strategy. The `authData` parameter is opaque to callers. Its encoding is strategy-defined and MUST be documented by each implementation. `IPaymentAuth` implementations
+
+MOTIVATION:
+E-commerce BNPL is a mainstream consumer payment method. The global BNPL market processes hundreds of billions of dollars annually through centralized providers that are opaque, jurisdiction-specific, and require merchants to integrate with proprietary application programming interfaces (APIs). On-chain BNPL offers transparent payment schedules, composability with decentralized finance (DeFi) settlement infrastructure, and reduced operational costs for merchants who self-finance installment credit. No existing ERC addresses the specific requirements of BNPL installment commerce: **Atomic down payment with cryptographic consent.** At checkout, the customer must simultaneously authorize the order terms and transfer the down payment. Separating these creates a window where
+
+RATIONALE:
+### Merchant calls `createOrder` with customer EIP-712 signature E-commerce checkout flows are merchant-orchestrated. The merchant's backend constructs the order, presents it to the customer for signing, and submits the transaction. Requiring the customer to call `createOrder` directly is incompatible with standard checkout UX. A two-step flow where the merchant creates the order first and the customer confirms separately requires a second on-chain transaction and forces the customer to return to the interface — also incompatible. The chosen model — merchant submits with customer consent proven via EIP-712 signature — fits e-commerce patterns. The customer signs a human-readable summary
+
+
 === ERC-5131 ===
 TITLE: SAFE Authentication For ENS
 TYPE: Standards Track ERC
@@ -485,6 +505,26 @@ RATIONALE:
 * Originally, this interface was part of [ERC-1202](./eip-1202.md). However, the proposal itself can potentially have many use cases outside of voting. It is possible that voting may not need to be upon a proposal in any particular format. Hence, we decided to *decouple the voting interface and proposal interface*. * Arrays were used for `target`s, `value`s, `calldata`s instead of single variables, allowing a proposal to carry arbitrarily many function calls. * `registeredProposalId` is returned in `createProposal` so the standard can support implementation to decide their own format of proposal id.
 
 
+=== ERC-8527 ===
+TITLE: Serial-Numbered ERC-20 Tokens
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-16
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 6, 0, 9, 3
+
+SUMMARY:
+This proposal defines a fungible token, compatible with [ERC-20](./eip-20.md), in which every smallest unit carries a unique serial number, in the way a banknote does. An account's balance is the number of serials it holds, and a transfer changes only the holder of the serials it moves and never renumbers them, so however many times an amount is split or forwarded, its units stay inside the slice of serials they came from. Holdings and movements are exposed as slices of consecutive serials, and a holder can also name which serials are sent; the contract remains a plain ERC-20
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Definitions - **Unit**: the smallest indivisible amount of the token, that is, `1` in the `uint256` values used by ERC-20. - **Serial**: a non-negative integer that identifies exactly one unit. - **Slice** `(start, amount)`: the `amount` consecutive serials `start`, `start + 1`, ..., `start + amount - 1`, where `amount > 0`. - **Holder**: the address that currently owns a serial. - **Issued**:
+
+MOTIVATION:
+An ERC-20 balance is a single number. Units have no identity, so the question "which tokens are these?" has no on-chain answer. This becomes a practical problem when an issuer has to act on specific funds, for example after a theft. Existing mechanisms act on accounts. An issuer can block an address outright, or freeze a given amount inside an address as [ERC-3643](./eip-3643.md) and [ERC-7943](./eip-7943.md) allow. Neither follows the funds. Once stolen tokens are split across fresh addresses, forwarded, or mixed with other balances, nothing on-chain says which units are the stolen ones. Tracing then depends on off-chain
+
+RATIONALE:
+This section summarizes the design decisions and the main reasons for them. The full discussion, including the alternatives that were considered and the point-by-point comparisons with other standards, is in [rationale.md](../assets/eip-8527/rationale.md). ### Applicability This proposal suits assets in which every unit represents the same right, with the same face value and the same terms, while some units need to be treated individually. Examples are stablecoins and deposit receipts for which action can be taken against specific funds, a single bond issue, subsidies and consumption vouchers that can only be paid to designated addresses, in-game currency, and points. Units
+
+
 === ERC-2304 ===
 TITLE: Multichain address resolution for ENS
 TYPE: Standards Track ERC
@@ -580,6 +620,26 @@ There is a need to resolve data cross-chain, such as credentials like Proof-of-P
 
 RATIONALE:
 Hooks provide a complete specification for cross-chain function calls, including [ERC-7930](./eip-7930.md) interoperable address. This makes hooks entirely self-describing - any client can resolve them without external documentation or ABI files. For use cases including resolving credentials from known registries including PoP (Proof of Personhood) and KYC (Know Your Customer) credentials, the client needs to make sure the source of the credential is trustworthy and verified. Hooks allow clients to jump from a user's metadata record, for example, to a KYC credential from a known credential issuer. ### Why Include Both Function Selector and Function String? Hooks include both
+
+
+=== ERC-8460 ===
+TITLE: Agent Credit Lines
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines an interface for a contract that lends an [ERC-20](./eip-20.md) token to identities held in an [ERC-721](./eip-721.md) identity registry, such as the Identity Registry of [ERC-8004](./eip-8004.md). An identity's controller draws loans against a line, each with a principal, a fee and a due time. Anyone may repay a loan in full, and anyone may mark it defaulted once a grace period after its due time has passed. Three events, `Borrowed`, `Repaid` and `Defaulted`, record every loan's life, so wallets, payment clients and credit readers can work with any conforming lender through one ABI.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Interface A conforming contract MUST implement `IAgentCreditLine` and MUST implement [ERC-165](./eip-165.md), returning `true` for the interface identifier of `IAgentCreditLine` and for `0x01ffc9a7`. ```solidity interface IAgentCreditLine { enum LoanStatus { None, Active, Repaid, Defaulted } struct LoanInfo { uint256 agentId; address owner; uint256 principal; uint256 fee; uint64 issuedAt; uint64 dueAt; uint64 defaultableAt; LoanStatus status; } event Borrowed(uint256 indexed loanId, uint256 indexed agentId, address indexed
+
+MOTIVATION:
+Autonomous agents pay for services before they are paid for their own work, so they need working capital. Lenders that extend unsecured or partly secured credit to agent identities already exist, and each exposes its own functions and events. A wallet that wants to borrow a shortfall at payment time, a job market that wants to see whether a provider is in default, or a reader that rebuilds an agent's credit history from logs, each has to integrate every lender separately. The calls involved are few and the same everywhere: how much can this identity borrow now, what
+
+RATIONALE:
+- **The identity borrows, the owner answers.** The line belongs to the identity, so an agent's credit can follow its identifier across lenders. Each loan records the owner at the time of the draw, because the owner is the party that chose to borrow; a default names that owner even if the identity has changed hands since. - **Full repayment only.** Partial repayment, rollover and refinancing differ widely between lenders and would make the three events ambiguous. A loan opens once and closes once. - **Anyone may repay and anyone may mark a default.** Repayment by a third
 
 
 === ERC-838 ===
@@ -1002,6 +1062,26 @@ RATIONALE:
 The NFTs defined in the [ERC-721](./eip-721.md) standard are already largely accepted and known as representing ownership of digital assets, and the NFTs by this standard aim to be accepted and known as representing abstract ownership. This is achieved by allowing and encouraging layers of abstract utilities built on top of them. Ownership of such NFTs is equivalent with having the rights to perform functions assigned to such tokens. Transfer of such rights is also made easier because of this tokenization. To further distinguish this standard from [ERC-721](./eip-721.md), data fields and functions related to `URI` are excluded.
 
 
+=== ERC-8260 ===
+TITLE: Dive Log
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-05-09
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2
+
+SUMMARY:
+ERC-8260 defines a sovereign, append-only dive logbook: one contract per book, with a single fixed owner. Each entry pairs a compact onchain header, self-sufficient enough to remain a meaningful logbook entry if the profile file is lost, with a required `contentHash` (SHA-256 over the exact bytes of a UDDF (Universal Dive Data Format) 3.x dive profile) and an optional content-addressed `profileURI`. Third parties can attest an entry with an [EIP-712](./eip-712.md) signature over its id and hash; unattested dives remain valid self-reported records. Corrections use void/supersede, and compliant contracts are discoverable via [ERC-165](./eip-165.md). Multi-gas mixes, decompression stop lists, depth-time
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). A dive logbook is a sovereign, append-only contract owned by one account (the diver, or an employer keeping that diver's log). A book records the dives of exactly one diver; an employer keeps one book per diver. Every ERC-8260 compliant contract MUST implement `IDiveLog` (below) and `IERC165`. Each record consists of: 1. A **self-sufficient onchain header** that remains a meaningful logbook entry if the
+
+MOTIVATION:
+A diver's logbook is the evidence behind their experience: training agencies gate professional ratings on a minimum number of logged dives, regulations for diving at work require divers and employers to keep dive records, and those records are consulted when decompression illness or other incidents are investigated or claimed. Yet most logs are still paper or app entries the diver controls, attested by a signature, stamp, or initials that are easy to fabricate and hard for a third party to check. Dive computers already record depth, time, and gas data, and UDDF already gives that data a common
+
+RATIONALE:
+### Prior Art Generic data containers ([ERC-7208](./eip-7208.md)) and attestation registries such as the Ethereum Attestation Service (EAS) can record that a party signed a payload. They do not define what a dive attestation commits to, how the dive file is hashed, who may void or supersede a record, or how a verifier lists a career. [ERC-8326](./eip-8326.md) drew this line for document bundles: a generic container is not a document-specific commitment and lifecycle. [ERC-8328](./eip-8328.md) and [ERC-8329](./eip-8329.md) similarly treat generic attestations as insufficient where correction chains and a queryable, domain-specific log are required. This ERC takes that same approach for
+
+
 === ERC-7787 ===
 TITLE: Soulbound Degradable Governance
 TYPE: Standards Track ERC
@@ -1080,6 +1160,26 @@ At times, when we wish to distribute dividends or assign rights to tokens of an 
 
 RATIONALE:
 #### Share Issuance to a Token Issuing additional shares to a token allows for flexible management of ownership stakes in digital assets, catering to the evolving needs of stakeholders. It ensures transparency and security in modifying ownership structures directly on the blockchain, facilitating scenarios like profit sharing or investment adjustments. #### Transferring Shares to an Address Enabling shares to be transferred to an address enhances NFT liquidity and accessibility by allowing fractional ownership. This feature supports diverse use cases like fractional sales or collateralization, making NFTs more adaptable and inclusive for a broader audience.
+
+
+=== ERC-8454 ===
+TITLE: AIFi Unit Framework
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-21
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
+
+SUMMARY:
+This ERC defines the AIFi Unit Framework (AUF): a registry and descriptor model through which any economic object in an artificial intelligence (AI)-driven economy can be named, bounded, described, observed, classified and valued as one whole. In this document, AIFi refers generically to the production, exchange and financial activity that forms around AI systems: agents, executable skills, tasks, services, models, compute, data and the capital positions that connect them. The term does not refer to any particular project, issuer or brand. An AIFi Unit (a Unit) is an economic object with an explicit boundary: a versioned Unit Definition
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals, as shown here. ### 1. Terminology - **Unit**: an economic object with an explicit boundary, treated as one whole for description, observation, characterization and valuation. A Unit is identified by a registry and an unsigned integer `unitId`. - **Unit Definition**: a versioned document that fixes the boundary of a Unit: its elements, relations, ports, authorities
+
+MOTIVATION:
+Agents, skills, tasks, models and capital are increasingly issued, traded and composed on chain. Several proposals already describe individual kinds of these objects (agents in [ERC-8004](./eip-8004.md), executable skills in [ERC-8338](./eip-8338.md), task tenders in [ERC-8414](./eip-8414.md), agent swarms in [ERC-8447](./eip-8447.md)), their discovery ([ERC-8444](./eip-8444.md)) and their collective decisions ([ERC-8436](./eip-8436.md)). What is missing is the layer underneath all of them: a shared answer to the question "what is being treated as one economic whole here, what does it do economically, and what does this value figure mean?" Without such a layer, three failures recur: 1. Two parties refer to "the same" agent
+
+RATIONALE:
+**Boundary first.** The three questions of the framework (what is the whole, what does it do, what is it worth) depend on each other in one direction only. A classification or a valuation that does not pin the boundary it refers to cannot be compared with another. This is why the Unit Definition is versioned and hashed, why every assertion names a version, and why a valuation receipt carries an assessment boundary hash in addition to the subject. **A modeling order, not a derivation.** An alternative presents boundary, ports, flows, constitutive relations and valuation as a derivation chain.
 
 
 === ERC-4521 ===
@@ -1719,6 +1819,26 @@ RATIONALE:
 The optimized contract is constructed with essential components of the proxy contract and incorporates the recently added `PUSH0` opcode. The core elements of the minimal proxy include: 1. Copy the calldata with `CALLDATACOPY`. 2. Forward the calldata to the implementation contract using `DELEGATECALL`. 3. Copy the returned data from the `DELEGATECALL`. 4. Return the results or revert the transaction based on whether the `DELEGATECALL` is successful. ### Step 1: Copy the Calldata To copy the calldata, we need to provide the arguments for the `CALLDATACOPY` opcodes, which are `[0, 0, cds]`, where `cds` represents calldata size. | pc
 
 
+=== ERC-8373 ===
+TITLE: Post-Quantum Anchored Key-Binding
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-08-05
+REQUIRES: 
+
+SUMMARY:
+This ERC specifies a migration path for the signature layer of on-chain and agent identity to post-quantum (PQ) cryptography. A **binding statement** — a content-addressed, canonically-serialized declaration that a classical key is bound to a PQ key — is **anchored** to a public timestamped substrate before any cryptanalytic break. Consumers enforce a **cutoff**: an artifact proven anchored before the cutoff verifies classical-only (the cutoff never retroactively invalidates the back catalog; only a revocation ends a binding's authority, from its own anchor time); an artifact anchored at or after the cutoff must carry a valid PQ **companion signature** under
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Definitions - **Classical key** — a secp256k1 key (ECDSA or BIP-340 Schnorr) controlling an identity. - **PQ key** — a key under a post-quantum signature standard finalized by the National Institute of Standards and Technology (NIST): Module-Lattice-Based Digital Signature Algorithm (ML-DSA, Federal Information Processing Standard (FIPS) 204) or Stateless Hash-Based Digital Signature Algorithm (SLH-DSA, FIPS 205). - **Binding statement** — the canonical JSON
+
+MOTIVATION:
+Shor's algorithm breaks the Elliptic Curve Digital Signature Algorithm (ECDSA) and Schnorr signatures underlying Ethereum accounts, most of Web3, and most AI-agent attestation identity. Hash functions survive (Grover's algorithm only halves effective security; 256-bit hashes remain safe). The risk to signature-based identity is **prospective forgery, not retroactive decryption**: nothing already anchored on-chain is at risk, because a future key-forger cannot backdate into an existing anchor. What breaks is the ability to trust *new* signatures after a cryptographically-relevant quantum computer exists. The common proposal — "attach a PQ signature alongside the classical one" — does not close the hole,
+
+RATIONALE:
+**Binding + cutoff, not a second signature.** The omission attack is the whole game: any scheme in which the PQ material is optional at verification time protects nothing. The cutoff turns omission into rejection. **Anchor time over signature time.** The trustworthy quantity is the one an operator cannot reshape after the fact. Signature timestamps are claims; anchor times are observations. **The anchoring transaction as proof-of-possession.** Sending the anchor from the classical address collapses "prove you own the key" and "publish the binding" into one irreversible public fact, removing the last separable signature a forger could work around. **Content-addressing
+
+
 === ERC-5750 ===
 TITLE: General Extensibility for Method Behaviors
 TYPE: Standards Track ERC
@@ -1797,6 +1917,26 @@ A payer and an LP may agree on a token pair, exact amounts, and a deadline off-c
 
 RATIONALE:
 Contract custody lets an LP verify that the payer has deposited the input tokens before filling an order. The LP and recipient have separate roles so a payment application can route the output to a beneficiary without requiring that beneficiary to provide liquidity. Any eligible LP can fill the order at the quoted amounts. Fixed amounts let the contract enforce delivery without a price oracle or an on-chain slippage calculation. The deadline divides the window in which an LP can fill an order from the window in which the payer can reclaim the deposit. This keeps an order
+
+
+=== ERC-8443 ===
+TITLE: Quantum Bridge Shield
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-14
+REQUIRES: 
+
+SUMMARY:
+This standard defines the Quantum Bridge Shield, a post-quantum signature layer for cross-chain bridges on Ethereum. A committee signs the Merkle root of a batch of cross-chain messages with stateful hash-based signatures as specified in RFC 8554, optionally paired with secp256k1 Elliptic Curve Digital Signature Algorithm (ECDSA) during migration. An on-chain guard approves a root only when a strict majority of distinct, unfrozen members has signed it, records every one-time key leaf it accepts, and freezes any key that signs one leaf twice. A bridge accepts a message only with a Merkle inclusion proof against an approved root.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Signatures Every committee member holds an LMS public key as specified in [RFC 8554](https://www.rfc-editor.org/rfc/rfc8554) for a single tree, with the SHA-256 parameter sets of 32-byte output. Guards MUST accept LMS typecodes 5 to 9, which are tree heights 5, 10, 15, 20 and 25, and Leighton-Micali one-time signature (LMOTS) typecodes 1 to 4, which are Winternitz parameters 1, 2, 4 and 8. Guards
+
+MOTIVATION:
+Bridges on Ethereum are secured by committees that sign with secp256k1 ECDSA or BLS12-381. Shor's algorithm recovers the private key behind any such public key on a fault-tolerant quantum computer, after which an adversary can attest to messages that never occurred and release assets on the destination chain. Committee public keys and historical signatures are public today, so they can be harvested now and broken later, and one recovered validator key compromises every route that trusts it. Hash-based signatures rest only on the security of the hash function. The Leighton-Micali Signature (LMS) scheme is standardized in RFC 8554
+
+RATIONALE:
+LMS was chosen over stateless hash-based signatures because a Winternitz 4 (W4) LMS signature is about 2.5 KB and verifies for about 200,000 gas, while stateless schemes produce signatures of 8 to 50 KB. Lattice signatures have no precompile available on Ethereum today and cost millions of gas to verify in the EVM, though precompiles for them are proposed in [EIP-8051](./eip-8051.md) and [EIP-8052](./eip-8052.md). LMS needs only the SHA-256 precompile that every EVM chain provides. Signing a Merkle root rather than each message pays the cost of post-quantum verification once per batch. Once a batch is approved, accepting one
 
 
 === ERC-6353 ===
@@ -2059,6 +2199,26 @@ RATIONALE:
 In [ERC-1155](./eip-1155.md) and [ERC-721](./eip-721.md), NFTs are used to represent crypto-assets, and in this standard together with [EIP-3754](./eip-3754.md), NFTs are equipped with utilities. In this standard, the ordering information of a batch of NFTs is retained and managed through a construct `phrase`. ### Phrase A `phrase` is usually made of a handful of basic characters or an orderred sequence of unicodes and is able to keep the ordering information in a batch of tokens. Technically, it is stored in an array of unsigned integers, and is not supposed to be disseminated. A phrase does not increase or decrease the
 
 
+=== ERC-8309 ===
+TITLE: Gateway Mesh Sync Protocol for CCIP-Read
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-06-13
+REQUIRES: 1, 9, 1, ,,  , 3, 6, 6, 8
+
+SUMMARY:
+[ERC-3668](./eip-3668.md) (CCIP-Read) lets a contract direct a client to one or more off-chain gateways, but it defines no way for those gateways to share records with each other, so a record held by only one gateway disappears if that gateway goes down. This standard defines a minimal, pull-based **mesh sync protocol**: each gateway exposes a `GET /records` endpoint returning [ERC-191](./eip-191.md)-signed records, and peer gateways poll it on an interval and replicate the records they verify. Records are deduplicated by content, signer keys are verifiable and rotatable, and an optional on-chain `NodeRegistry` provides discovery. Any CCIP-Read gateway that implements
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Roles A **node** is any Hypertext Transfer Protocol (HTTP) service that serves `GET /records` in the format below. A node MAY also serve ERC-3668 CCIP-Read lookups, but this standard governs only inter-node replication. Nodes are **pull-based**: each node polls its peers; there is no push and no central coordinator. ### The `/records` Endpoint ``` GET /records?namespace=<string>&since=<unix>&limit=<n>&cursor=<string>&protocol=<n> ``` Response: ```json { "protocol": 1, "supported_protocols":
+
+MOTIVATION:
+CCIP-Read makes off-chain data retrieval verifiable, and its `urls` list lets a contract name several gateways, but each gateway must still hold the data itself: if the only gateway holding a record is unreachable, resolution of that record fails even though the data is fully reproducible. Operators work around this with bespoke replication or centralized failover. There is no interoperable way for independently operated gateways to share signed records, so meshes cannot form across operators or implementations. This standard fills the gap ERC-3668 leaves between *client↔gateway* (specified) and *gateway↔gateway* (unspecified). It separates two concerns the existing stack conflates:
+
+RATIONALE:
+- **Pull, not push.** CCIP-Read gateways are stateless request/response services. A pull model needs no inbound connections, no delivery guarantees, and no central broker; convergence comes from idempotent deduplication, not coordination. - **Declare-and-skip versioning** keeps the protocol stateless. There is no in-band negotiation round-trip: a handshake would force per-peer session state for no benefit at this layer, and an integer plus optional `protocol` selection covers forward compatibility. - **No namespace registry.** Namespaces behave like Multipurpose Internet Mail Extensions (MIME) types: collision-avoided by convention, not by a gatekeeper. Putting them on-chain would add gas, governance and a permissioning chokepoint
+
+
 === ERC-6960 ===
 TITLE: Dual Layer Token
 TYPE: Standards Track ERC
@@ -2205,6 +2365,26 @@ Token contract upgrades typically require each asset holder to exchange their ol
 
 RATIONALE:
 There have been several notable ERC20 upgrades (Ex. Golem: GNT -> GLM) where the upgrade functionality is written directly into the token contracts. We view this as a suboptimal approach to upgrades since it tightly couples the upgrade with the existing tokens. This EIP promotes the use of a third contract to facilitate the token upgrade to decouple the functionality of the upgrade from the functionality of the token contracts. Standardizing the upgrade functionality will allow asset holders and exchanges to write simplified reusable scripts to conduct upgrades which will reduce the overhead of conducting upgrades in the
+
+
+=== ERC-8356 ===
+TITLE: Purpose-Bound Third-Party Data Consent
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-07-30
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
+
+SUMMARY:
+This standard defines a consent grant in which three principals are distinguished: a **subject** who consents, a **grantee** who receives access, and an optional **agent** that acts on the grantee's behalf. The subject is not the beneficiary. The grant is bound to a declared purpose drawn from a versioned code registry, carries a validity window and a usage cap, may be attenuated into sub-grants that can never exceed their parent, and can be revoked either in whole by the subject or in part by terminating only the agent leg. Grants are minted against an existing asset token so
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Definitions - **Subject**: the natural or legal person whose data the grant concerns, and whose assent the grant records. The subject is not required to be the owner of the asset token. - **Grantee**: the party authorized to exercise the grant. - **Agent**: an optional principal that exercises the grant on the grantee's behalf. - **Instrument**: the off-chain authorization document the subject assented
+
+MOTIVATION:
+Delegated access to regulated data is now routinely exercised by software agents acting for a human principal. Existing standards cannot express this safely, for three reasons. A datum about a person is rarely a single object. It is a chain of derived artifacts, each produced by a different custodian and each further from the person than the last. A biological sample is the clearest case: ```mermaid flowchart LR subgraph Person["The person"] Sample["Biosample"] end subgraph Lab["Sequencing laboratory"] FASTQ["FASTQ"] VCF["VCF"] end subgraph Annot["Annotation service"] AVCF["Annotated VCF"] Store["Queryable record"] end subgraph Model["Model provider"] Extract["Training extract"] Vectors["Embeddings"] Weights["Model weights"] end Sample --
+
+RATIONALE:
+**Why the token is a status anchor and not the instrument.** A signature proves control of a key, not that a particular human assented. Whether an authorization is valid also turns on facts a contract cannot observe, including whether the signer had authority to act for the subject and whether any material representation in the instrument was false. Adjacent work reached the same conclusion: ERC-8328 states that its stored records are "attributable assertions, not proof that the reported action occurred or was lawful," and ERC-8226 states that "The content of `metadata`, such as off-chain legal text, cannot be
 
 
 === ERC-5005 ===
@@ -2738,6 +2918,26 @@ RATIONALE:
 + To achieve the atomicity, HTLC is used. + The participant should decide whether to participate after the initiator locks the token and sets up the timelock. + The initiator should decide whether to proceed the swap (redeem the tokens from the participant and reveal the preimage of the hash lock), after the participant locks the tokens and sets up the time locks. + Premium is redeemable for the participant only if the participant participates in the swap and redeems the initiator's token before premium's timelock expires. + Premium is refundable for the initiator only if the initiator
 
 
+=== ERC-8301 ===
+TITLE: AI Agent Execution
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-06-15
+REQUIRES: 
+
+SUMMARY:
+This ERC defines `IAgentWorkflow`: a standard on-chain interface for artificial intelligence (AI) agent task execution. It pursues three goals: a universal execution interface so agents can be developed independently of any application framework and compete across protocols; an on-chain orchestration framework so reliability mechanisms such as Byzantine fault-tolerant (BFT) voting, competitive selection, and commit-reveal are enforceable by contract rather than assumed from off-chain coordination — and deterministic pipelines where every step is pre-declared and auditable; and a full execution evidence chain so trust in results derives from structure — any party can traverse the on-chain `AgentTask` / `AgentReply`
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. --- ### Data Envelopes Four types carry all information between the contract, agents, and external callers. **`RunStatus`** ```solidity enum RunStatus { Pending, Success, Failed, NotFound } ``` - `Pending` — run is active; no result yet - `Success` — FSM reached a terminal stage with all gates satisfied; `finalTaskHash` is non-zero - `Failed` — run aborted; `finalTaskHash` is `bytes32(0)` - `NotFound` — no run
+
+MOTIVATION:
+**1. A universal execution interface frees agents from application frameworks.** The emerging on-chain AI agent ecosystem has produced complementary standards — agent identity ([ERC-8004](./eip-8004.md)), agentic commerce ([ERC-8183](./eip-8183.md)), tool registry ([ERC-8257](./eip-8257.md)) — each well-scoped to its layer. But every protocol that needs to invoke an agent defines its own invocation format in isolation: ERC-8183 encodes tasks as a free-form `description` string; ERC-8004 delegates execution entirely to off-chain conventions. Without a shared interface, agent builders must re-implement adapters for each protocol, agents are locked to the frameworks that built them, and competition between agents across protocols is structurally impossible. **2.
+
+RATIONALE:
+### Contract-as-Workflow A commitment to an off-chain workflow definition alone does not let the contract enforce the workflow. The stage enum identifies valid states, gate logic enforces transitions, and contract storage tracks the replies anchored at each stage. Different workflows can implement the same interface. `IAgentVerifier` and `IProofVerifier` handle proof verification. The workflow contract maintains execution state. ### FSM Model A directed acyclic graph (DAG) of replies expresses data dependencies. Without explicit stage information, the contract cannot distinguish a new coordination round from a competing bid or a consensus reveal without reading an off-chain document. The FSM model
+
+
 === ERC-7512 ===
 TITLE: Onchain Representation for Audits
 TYPE: Standards Track ERC
@@ -3058,6 +3258,26 @@ RATIONALE:
 The principal intent for this standard is to solve some of the shortcomings of [ERC-20] while maintaining backward compatibility with [ERC-20], and avoiding the problems and vulnerabilities of [EIP-223]. Below are the rationales for the decisions regarding the main aspects of the standards. *NOTE*: Jacques Dafflon ([0xjac]), one of the authors of the standard, conjointly wrote his [master thesis] on the standard, which goes in more details than could reasonably fit directly within the standard, and can provide further clarifications regarding certain aspects or decisions. ### Lifecycle More than just sending tokens, [ERC-777] defines the entire lifecycle of
 
 
+=== ERC-8466 ===
+TITLE: Agent Credit History
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 5, 5, ,,  , 1, 7, 3, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 7, 9, 3, 0, ,,  , 8, 0, 0, 4, ,,  , 8, 0, 9, 2
+
+SUMMARY:
+This proposal is a profile of the [ERC-8004](./eip-8004.md) Reputation Registry for loan outcomes: loans opened, repaid on time, repaid late, defaulted. It adds no core contract. A lender posts ordinary `giveFeedback` entries with two tags, `credit.statement` and `credit.defaulted`, whose files travel inside the entry as `data:` URIs. A statement commits, with a Merkle root, to every loan of an agent that closed in a block window at the lender's contracts. Each loan is a leaf naming the lender's own log that closed it. A reader holding nothing but an RPC endpoint can rebuild every leaf from those logs,
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Terms - **Lender:** whoever extends credit to an agent. - **Source:** a lender contract whose logs record loans opening and closing. - **Writer:** the address that posts the lender's credit entries (the entry's `clientAddress`). - **Loan:** one extension of credit with an id unique within its source, a principal and a due time. - **Leaf:** one closed loan. - **Statement:** the leaves of
+
+MOTIVATION:
+ERC-8004 gives agents an identity and a place where anyone can leave feedback. Most feedback is an opinion, and an opinion costs nothing to fake. A repaid loan is different: someone put money at risk and got it back, and both transfers are on chain. Credit history is the one kind of reputation that can be checked against money that moved. Today every lender to agents keeps it in its own format, so a record earned with one lender is invisible to the next. Lenders also use values that cannot be compared: scores on different scales, counts, amounts.
+
+RATIONALE:
+- **A profile of the existing registry, not a new one.** Every ERC-8004 deployment and every indexer of `NewFeedback` already sees these entries. Credit events also live next to the agent's other reputation, and `tag1` is indexed, so a reader can find them with one log filter. - **Statements, not one entry per loan.** Per-loan entries cost 150,000 to 200,000 gas each and would bury an agent's other feedback. A statement costs the same as one entry and covers any number of loans. Defaults still get their own entry, so they stand out at once. - **Leaves name
+
+
 === ERC-823 ===
 TITLE: Token Exchange Standard
 TYPE: Standards Track ERC
@@ -3275,6 +3495,26 @@ RATIONALE:
 ### Resolver-Centric Standardization A key consideration is to ensure that a broad range of intent designs can work within the same standard. To enable this, the specification is designed around resolving a protocol-specific payload into a common solver-facing representation. Resolution enables solvers to validate and assess orders without specific knowledge of the protocol-specific payload at hand. Within this model, implementers of the standard have design flexibility to customize behavior such as: - Price resolution, e.g. dutch auctions or oracle-based pricing - Fulfillment constraints - Settlement procedures - Ordering of the steps, e.g. a fill could happen before an
 
 
+=== ERC-8281 ===
+TITLE: Observation Commitment Protocol
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-06-03
+REQUIRES: 5, 5, ,,  , 1, 5, 5, ,,  , 1, 6, 5
+
+SUMMARY:
+This ERC defines a minimal proof envelope format, an extraction rule for retrieving committed digests from raw Ethereum Virtual Machine (EVM) ledger data, and a verification invariant: recompute → compare → confirm inclusion. A conforming verifier confirms that a specific byte sequence was committed on-chain at a given point in time using raw transaction receipt data obtained from a remote procedure call (RPC) endpoint or local node. No trusted software development kit (SDK), gateway, or indexer is required, though verifiers are advised to cross-check multiple independent endpoints to avoid trusting any single RPC provider. This ERC is scoped
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Contract Interface ```solidity // SPDX-License-Identifier: CC0-1.0 pragma solidity ^0.8.0; interface IObservationCommitment { /// @notice Commit a digest on-chain. /// @param digest The hash of the observation bytes, produced using /// a hash function from the allowed set defined in this ERC. function record(bytes32 digest) external; /// @notice Emitted on every successful record() call. /// @param digest The committed digest (topics[1]). /// @param committer
+
+MOTIVATION:
+Ethereum does not define a standard procedure for a third party to confirm that a specific byte sequence was committed on-chain, independent of the system that produced the commitment. In practice, each implementation defines its own encoding of observed data, its own proof artifact structure, its own transaction reference format, and its own verification logic. Proofs produced by one system are not independently verifiable by another without custom integration. The gap is not access to data or correctness of execution. The gap is the absence of a shared verification boundary — a minimal, portable procedure that any third
+
+RATIONALE:
+The verification invariant is the smallest boundary that enables independent, system-agnostic verification of an on-chain commitment. The proof envelope bundles the committed digest and chain reference into a single portable artifact that travels independently of the infrastructure that produced it. **Relationship to other commitment standards:** [ERC-5732](./eip-5732.md) standardizes a contract interface for submitting commitments in commit-reveal schemes; it defines the commit call and leaves reveal and verification to each application. [ERC-8326](./eip-8326.md) standardizes how a set of documents is reduced to a bundle hash and anchored per subject, with supersession history. This ERC addresses a different layer. It defines no
+
+
 === ERC-4955 ===
 TITLE: Vendor Metadata Extension for NFTs
 TYPE: Standards Track ERC
@@ -3473,6 +3713,26 @@ There are a number of different reasons to use diamonds. Here are some of them: 
 
 RATIONALE:
 ### Using Function Selectors User interface software can be used to retrieve function selectors and facet addresses from a diamond in order show what functions a diamond has. This standard is designed to make diamonds work well with user-interface software. Function selectors with the ABI of a contract provide enough information about functions to be useful for user-interface software. ### Gas Considerations Delegating function calls does have some gas overhead. This is mitigated in several ways: 1. Because diamonds do not have a max size limitation it is possible to add gas optimizing functions for use cases. For
+
+
+=== ERC-8294 ===
+TITLE: Validation Network for ERC-8004
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-04-13
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 8, 0, 0, 4
+
+SUMMARY:
+This proposal extends [ERC-8004](./eip-8004.md)'s Validation Registry by defining a standard contract interface, `IValidationNetwork`, that allows a `validatorAddress` to be a network of independent validators rather than a single party. A conforming network selects validators according to a caller-supplied policy, collects signed attestations from the selected set, and submits a single aggregated response back through the existing Validation Registry. The extension introduces operator-diversity as a first-class policy parameter and standardizes the attestation envelope so that responses from any conforming network can be verified by any client using the same code. The proposal is strictly additive. The Validation Registry contract
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Overview A validation network is a smart contract deployed at an address that conforms to `IValidationNetwork`. From the perspective of ERC-8004's Validation Registry, this address is the `validatorAddress` passed to `validationRequest`. Internally, the contract performs validator selection, accepts off-chain attestations from selected validators, and writes back to the Validation Registry via `validationResponse` with an aggregated result. The extension adds three things on top
+
+MOTIVATION:
+ERC-8004's Validation Registry is intentionally unopinionated about who validates. Its `validationRequest(validatorAddress, agentId, requestURI, requestHash)` accepts any address; the spec leaves "incentives and slashing related to validation ... outside the scope of this registry." This is a deliberate design choice and a correct one. It leaves room for many validator implementations to compete on the merits. In practice, three patterns have emerged: - **Single-validator addresses** — operationally simple, but reintroduce the centralized-trust assumption that ERC-8004 was designed to relax. - **TEE-based attesters** — strong cryptographic guarantees, but with a hardware-trust dependency and a limited set of qualifying operators. -
+
+RATIONALE:
+**Why network-agnostic.** Standards bodies correctly reject extensions that look like infrastructure land-grabs. The interface is defined so that any network — a permissionless RPC network, a restaking AVS, a TEE consortium, a decentralized oracle network — can conform. **Why operator-diversity as a first-class field.** Multi-validator selection where all validators share an operator is collusion-by-default and provides no meaningful security improvement over single-validator. The policy must let callers express the diversity they want, and the network must enforce it at selection time. Burying this in a tier abstraction or a network-specific extension hides the most security-relevant parameter. **Why "network
 
 
 === ERC-1438 ===
@@ -4060,6 +4320,46 @@ RATIONALE:
 SVG elements can be string concatenated to compose an SVG. ### Ordering of concatenation SVG uses a "painters model" of rendering. **Scalable Vector Graphics (SVG) 1.1 (Second Edition)**, section: **3.3 Rendering Order** >Elements in an SVG document fragment have an implicit drawing order, with the first elements in the SVG document fragment getting "painted" first. Subsequent elements are painted on top of previously painted elements. The ordering of the SVG concatenation determines the drawing order rather than any concept of a z-index. This EIP only specifies the rendering of the rendered SVG NFT and does not require any
 
 
+=== ERC-8463 ===
+TITLE: Pool Liquidity Locks
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines an interface for a contract that holds pool liquidity under locks: a locker. A lock is either a quantity of fungible pool tokens, an [ERC-20](./eip-20.md) token whose balance is a share of a pool, or one position held as an [ERC-721](./eip-721.md) token of a position manager. Each lock names its pool, the position, the liquidity locked, the time it unlocks or that it never does, the account that receives the liquidity at release, and the account paid the position's fees meanwhile. A locker lists its locks by pool and sums them per pool into permanent
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Interface A locker MUST implement `ILiquidityLocks` and [ERC-165](./eip-165.md), returning `true` for the interface identifier of `ILiquidityLocks` and for `0x01ffc9a7`. ```solidity interface ILiquidityLocks { struct LiquidityLock { address pool; bytes32 poolId; address position; uint256 positionId; uint256 amount; uint64 unlockAt; address beneficiary; address feeRecipient; } event LiquidityLockCreated(uint256 indexed lockId, address indexed pool, bytes32 indexed poolId, address position, uint256 positionId, uint256 amount, uint64 unlockAt, address beneficiary,
+
+MOTIVATION:
+The safety story of a new token usually starts with "the liquidity is locked", and every locker tells it differently: its own functions, its own events, its own ids. Scanners report locks only for the lockers they have integrated one by one, and report nothing for the rest. [ERC-8376](./eip-8376.md) scores the share of a pool's liquidity held in locks (`lpLockedShare`) and the time left on the shortest lock (`lpLockRemaining`). It takes the lock addresses as an input (`lockSinks`), and for pools whose positions are non-fungible, the locked and total liquidity reach its detector as supplied figures, under the
+
+RATIONALE:
+- **One record for pool tokens and positions.** Pool tokens and a position NFT are held differently (`balanceOf` against `ownerOf`) and `amount` counts different things, but a reader asks the same questions of both. A `positionId` of zero marks pool tokens, which is why a position with token id zero cannot be locked; the Uniswap v3 and v4 position managers number positions from one. - **The pool comes from the position.** If the caller named the pool, anyone could lock a position of one pool and have it counted for another. Reading the pool from the pool token,
+
+
+=== ERC-8492 ===
+TITLE: Settlement Deductions for Task Escrows
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-09
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 7, 0, 2
+
+SUMMARY:
+This ERC lets an escrow that pays for work withhold part of each payout for third parties (a tax, a referral fee, a loan repayment) without knowing any of their rules, and without letting any of them delay the payout. It specifies: 1. a **deduction policy** interface: the escrow names one policy for its whole lifetime, tells it about every new task, and at every payout asks it for a single number, the amount it takes; 2. an **escrow side**: two calls, two getters, one credit ledger and four events that account for every unit paid out, a
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### 1. Terms - **Escrow**: a contract that holds funds for tasks and pays them out on settlement. - **Task**: a unit of funded work in an escrow, identified by `taskId`. - **Asset**: the currency a task pays in: `address(0)` for the chain's native currency, otherwise an [ERC-20](./eip-20.md) token. - **Payout**: the moment the escrow pays, or credits, escrowed funds to the party being
+
+MOTIVATION:
+On-chain escrows pay for work: task tenders that escrow a bounty and pay a fulfiller on acceptance, and job escrows such as [ERC-8183](./eip-8183.md) that release a budget to a provider when an evaluator completes the job. At the moment of payment, more parties than the payee often have a claim on the money: - **Public services.** A network that funds shared infrastructure (dispute resolution, monitoring, public data) from a small tax on settled work needs the tax to reach every payout made through its escrow, at a rate fixed when the task was created. - **Referrals.** A payee
+
+RATIONALE:
+**One number, not a list.** The escrow learns only the total it must set aside; dividing it among recipients happens in the policy. This keeps the escrow side to a few dozen lines, which matters for escrows already close to the 24,576-byte contract size limit, and it keeps the escrow's storage and event surface independent of how many kinds of deduction exist. Returning a list of `(recipient, amount)` pairs was considered and rejected: it moves the policy's bookkeeping into every escrow. **Credit, not push.** What the policy takes is credited and withdrawn later, the same pattern escrows already
+
+
 === ERC-7929 ===
 TITLE: PermaLink Asset Bound Token
 TYPE: Standards Track ERC
@@ -4118,6 +4418,26 @@ GPUs are now financed like aircraft and ships: through secured loans, sale-and-l
 
 RATIONALE:
 **Record conflicts, do not prevent them.** If `pledge` reverted on a device pledged elsewhere, anyone could block a device by pledging it first under a throwaway collateral. Recording every pledge with its time and servicer makes a conflict visible and attributable, and leaves priority to the law and the documents that govern the obligations, as public filing systems do. **Scope state to the servicer.** Keying collateral by (servicer, identifier) removes any race to claim an identifier and makes every write attributable to one account. The registry does not know whether a servicer is the lender or the borrower;
+
+
+=== ERC-8299 ===
+TITLE: WYRIWE — Input Provenance for AI Inference
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-05-28
+REQUIRES: 7, 1, 2, ,,  , 8, 0, 0, 4
+
+SUMMARY:
+This ERC defines a triple-hash commitment scheme and an [EIP-712](./eip-712.md) attestation profile for proving that the input an artificial intelligence (AI) model received is the input the user submitted, transformed only by a declared, public specification. It introduces three linked values — `raw_input_hash`, `sanitization_pipeline_hash`, and `input_hash` — that together form a verifiable chain of custody for AI inference inputs. A verifier holding the raw input can confirm input integrity from the committed hashes and the public sanitization specification, without trusting the agent, gateway, or execution environment. This standard occupies the input-provenance layer of the AI inference trust stack,
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### 1. Triple-Hash Construction A WYRIWE-compliant execution MUST produce the following three values: ``` raw_input_hash = keccak256(raw_user_input) sanitization_pipeline_hash = keccak256(utf8(sanitization_spec_uri) || raw_input_hash) input_hash = keccak256(sanitized_input) ``` Where: - `raw_user_input` is the exact bytes of the user's input as received, before any transformation. - `sanitization_spec_uri` is the full InterPlanetary File System (IPFS) Uniform Resource Identifier (URI) of the sanitization specification, including the `ipfs://` scheme prefix
+
+MOTIVATION:
+On-chain AI agent systems built on standards such as ERC-8004 and ERC-8126 can establish which agent is registered and whether it is considered trustworthy, and proof-verification layers can attest which model ran and what output was produced. No standard defines how to commit to the *input* before inference. This creates a trust gap: an agent may sanitize, rewrite, or substitute the user's input between request submission and model execution, leaving no evidence of the transformation. ERC-8126 (AI Agent Verification) addresses the question "Is this agent trustworthy?" through risk scores and verification registries. It does not record what the
+
+RATIONALE:
+### Why three hashes? Two hashes (raw and final) prove that the input was transformed but not *which* transformation was applied. `sanitization_pipeline_hash` commits to both the specification and the raw input, making the transform auditable and reproducible by any third party. ### Why content-addressed specifications? A content-addressed reference ensures the specification retrieved at verification time is the one applied at execution time. A mutable URL would let the specification be swapped after the fact, defeating the commitment. ### Why EIP-712, and why bind the domain to the registry? EIP-712 signatures are verifiable on-chain and by existing wallet tooling,
 
 
 === ERC-7902 ===
@@ -4360,6 +4680,26 @@ RATIONALE:
 The suggested data field in the NFT is used either for storing data directly, like a counter or address. If more data is required the implementer should fall back to authenticated data structures, like merkle- or patricia-trees. The proposal for this ERC stems from the [distributed breeding proposal](https://ethresear.ch/t/a-distributed-breeding-function/5264) to allow better integration of NFTs across side-chains. [ost.com](https://ost.com/), [Skale](https://skalelabs.com/), [POA](https://poa.network/), and [LeapDAO](https://leapdao.org/) have been part of the discussion.
 
 
+=== ERC-8274 ===
+TITLE: AI Inference Proof Verification
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-05-26
+REQUIRES: 165
+
+SUMMARY:
+On-chain artificial intelligence (AI) inference can be verified through multiple proof paradigms — zero-knowledge machine learning (zkML), optimistic machine learning (opML), trusted execution environment (TEE), oracle, multisig, and others — but no common interface exists between them. Every protocol that needs verified AI inference today must write a separate adapter per proof system, resulting in N×M integration complexity and vendor lock-in. This ERC defines two verification layers and a declaration interface: - **`IProofVerifier`** — the inner algorithm layer, implemented by proof system providers (zero-knowledge (ZK) teams, TEE vendors, oracle networks). Stateless. Answers: "is this proof cryptographically valid for
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. --- ### IProofVerifier — Inner Algorithm Layer `IProofVerifier` is the inner algorithm layer. Three defining properties: - **Stateless** — holds no configuration about which agent, model, or session is being verified; all context is passed through parameters on every call - **Verification algorithm specific** — encapsulates the cryptographic verification logic of one proof system (ZK, TEE, optimistic, or attestation) - **Implemented by proof system
+
+MOTIVATION:
+Verification infrastructure already exists, but it is highly fragmented. **Verification paradigms already live:** | Paradigm | Description | | ----------- | ---------------------------------------------------------------------------------------- | | zkML | Cryptographic proof that a specific model produced a given output from a given input | | opML | Optimistic AI inference execution with a challenge window for fraud proofs | | TEE | AI inference run inside a hardware-isolated enclave with a verifiable attestation report | | Attestation | Off-chain inference result certified by one or more authorized signers — covers oracle gateways (e.g. Chainlink), multisig / actively validated service (AVS) validator
+
+RATIONALE:
+### Primitive: OCP as the Unifying Model OCP is a system-agnostic verification primitive: given the emitted event data, any observer can independently verify a commitment without trusting the system that produced it or relying on any contract. It defines the minimum procedure any proof system must satisfy: ``` recompute → compare → confirm inclusion ``` This ERC adopts OCP as the unifying model for `IAgentVerifier` events — not only because every proof backend satisfies the primitive, but because `VerificationCompleted` maps directly onto it: the event is the observation, `verificationDigest` is the commitment, and the emitted fields are the
+
+
 === ERC-1386 ===
 TITLE: Attestation management contract
 TYPE: Standards Track ERC
@@ -4506,6 +4846,26 @@ With applications beginning to require support for more sophisticated functional
 
 RATIONALE:
 ### Multiple Accounts Returning multiple accounts allows greater generality for apps that wish to interact in more complex ways with users. This also improves our backwards compatibility with `eth_requestAccounts`. In practice, we expect most apps only interact with the first account in the array. ### Capability Results Returning capability results alongside the connection unlocks many valuable use cases such as authentication, user metadata sharing, and permissions granted to the app. ### Initial Authentication Capability To ensure immediate value, this proposal includes a capability that combines wallet connection with authentication using the widely adopted [Sign In With Ethereum (ERC-4361)](./eip-4361.md)
+
+
+=== ERC-8461 ===
+TITLE: Agent Default Registry
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines one contract where lenders record the defaults of loans they made to identities of an [ERC-721](./eip-721.md) identity registry, such as the Identity Registry of [ERC-8004](./eip-8004.md). Each record names the identity, the owner address the loan recorded, the asset, the principal and the lender's reference to the loan, and can later be marked cured with the amount recovered, or voided within a short window if it was made by mistake. A lender that reports from several addresses names one of them its primary, and its records count under that primary. Anyone may record, and a record
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Interface A registry MUST implement `IAgentDefaultRegistry` and [ERC-165](./eip-165.md), returning `true` for the interface identifier of `IAgentDefaultRegistry` and for `0x01ffc9a7`. ```solidity interface IAgentDefaultRegistry { struct DefaultRecord { address reporter; address primary; uint256 agentId; address owner; address asset; uint256 principal; bytes32 loanRef; uint64 recordedAt; uint64 curedAt; uint64 voidedAt; uint256 recovered; } event DefaultRecorded(uint256 indexed recordId, address indexed reporter, uint256 indexed agentId, address primary, address owner,
+
+MOTIVATION:
+A loan that was not repaid is the strongest signal a lender has about a borrower, and today it stays with the lender that saw it. An agent that defaults with one lender can borrow from the next, and an owner whose agent defaulted can borrow through another identity. Reputation systems that average scores, or that keep one latest assertion per issuer, cannot answer the question a lender asks before it lends: how many loans did this identity, or this owner, fail to repay, according to lenders I trust. Lenders also need the answer on chain, inside the
+
+RATIONALE:
+- **Anyone records, readers choose.** A registry that vets lenders needs an owner and becomes a gatekeeper. Letting anyone record and making every count take the reader's list of reporters puts trust where it already is: each lender decides whose defaults it believes, as readers of [ERC-8004](./eip-8004.md) feedback choose their clients. - **Counts, not scores.** Lenders weigh defaults differently; a count of open and cured defaults per trusted reporter is what any score is computed from, and it cannot be argued over. - **By identity and by owner.** An identity can change hands, and an owner can hold
 
 
 === ERC-8481 ===
@@ -4825,6 +5185,26 @@ RATIONALE:
 The `knownAccounts` only allows specifying the exact values for storage slots. While in some cases specifying `minValue` or `maxValue` for a slot could be useful, it would significantly increase complexity of the proposed API. Additionally, determining the validity range for a slot value is a non-trivial task for the sender of a transaction. One way to provide a more complex rule for a transaction condition is by specifying the `paysCoinbase` parameter, and issuing a transfer to the `coinbase` address on some condition.
 
 
+=== ERC-8524 ===
+TITLE: Cryptographic Proof Attachment
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-27
+REQUIRES: 165
+
+SUMMARY:
+This standard defines a minimal interface for attaching cryptographic proofs to arbitrary on-chain assets identified by a `bytes32` value. Proofs accept a bounded `metadata` byte string at attach time (off-chain pointer **or** inline payload). Implementations persist a commitment (`metadataHash`) and a fixed-length `metadataHead` on-chain, and emit the full `metadata` in `ProofAttached` (B-hybrid: cheap storage, indexable logs). Proofs may depend on other proofs, forming a bounded directed acyclic graph (DAG). The interface specifies attachment, paginated retrieval, existence checks, and a generic flag bitfield for verification/dispute states, while leaving authorization, verifier semantics, and storage layout to implementers. This ERC is
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8179. ### Interface The [ERC-165](./eip-165.md) interface id of `IERC8524` is `0x1d613507`. It is defined as the XOR of the 4-byte selectors of the seven external functions declared below (`attachProof ^ setProofFlags ^ getProof ^ getAssetProofs ^ proofExists ^ getProofCount ^ MAX_METADATA_LEN`), computed with each function's canonical signature and ignoring return types (per the ERC-165 rules). Implementations MUST return `true` from `supportsInterface(0x1d613507)`. ```solidity pragma solidity ^0.8.0;
+
+MOTIVATION:
+Ethereum has no shared interface for attaching and composing cryptographic proofs across heterogeneous assets. Each domain has reinvented its own: - **L2 rollups** expose fraud-proof and validity-proof systems with incompatible ABIs (Optimism `FaultDisputeGame`, Arbitrum `ChallengeManager`, zkSync `Verifier`). - **Attestation frameworks** (EAS, Verax, Sign Protocol) target signed assertions about subjects, but do not specify proof-to-proof dependencies, off-chain proof hashes, or DoS-bounded composition graphs. - **NFT authenticity, supply-chain provenance and reusable credentials** ship bespoke verifier contracts that cannot be composed across platforms. - **Tokenized real-world assets (RWA)** require multi-step verification chains (title deed → appraisal → custody → regulatory compliance)
+
+RATIONALE:
+### Why a new standard, given EAS / Verax / Sign Protocol exist Attestation standards model statements of the form *"issuer asserts predicate P about subject S"*. They do not specify: 1. A commitment to off-chain proof bytes via a fixed-shape `proofHash` (attestations carry arbitrary schemas). 2. A bounded, on-chain DAG of proof-to-proof dependencies with mandatory existence and cap checks. 3. A reserved verification/dispute flag semantics consumable by generic indexers without per-schema knowledge. This standard targets exactly those three primitives. An implementation may back its storage by an attestation registry: in that case `proofHash` is the schema-specific payload
+
+
 === ERC-8262 ===
 TITLE: Zero-Knowledge Compliance Oracle
 TYPE: Standards Track ERC
@@ -4923,6 +5303,26 @@ The Ethereum protocol architecture has a deterministic world-view bounded to the
 
 RATIONALE:
 [WIP]
+
+
+=== ERC-8382 ===
+TITLE: Private Referable NFTs
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-08-17
+REQUIRES: 1, 6, 5, ,,  , 7, 2, 1, ,,  , 5, 5, 2, 1
+
+SUMMARY:
+This ERC extends [ERC-721](./eip-721.md) with interoperable commitments to private non-fungible token (NFT) to NFT references. A token can publish one or more reference commitments without disclosing the referenced NFT, reference label, weight, or authorization material. Implementations expose a common discovery interface, may require a zero-knowledge or other privacy-preserving proof at mint time, and may support later selective disclosure of individual references. The core interface is proof-system-neutral. It does not require Groth16, a particular elliptic curve, Poseidon, a fixed number of references, or a specific authorization registry. Optional extensions standardize proof-gated minting, selective reveal, registration-snapshot owner authorization, canonical public
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Terminology - **Child:** the [ERC-721](./eip-721.md) token containing one or more private references. - **Parent:** the token addressed by a reference opening. - **Reference commitment:** a 32-byte commitment to a private reference and all profile-required binding context. - **Opening:** the public semantic fields disclosed for a committed reference. - **Validation data:** profile-specific bytes needed to verify an opening, such as nonces, key material, a
+
+MOTIVATION:
+[ERC-721](./eip-721.md) standardizes ownership and transfer of unique tokens but does not standardize relationships between tokens. [ERC-5521](./eip-5521.md) adds public referring and referred relationships, enabling an NFT graph to be queried and indexed. Public references are useful for provenance, remix attribution, licensing, collaboration, and recommendation, but they can disclose commercially or socially sensitive information before the holder is ready to reveal it. A private reference should not be only an opaque hash. A relying contract may need evidence that: 1. the hidden parent is an existing eligible NFT; 2. a key registered by the parent NFT owner authorized the exact
+
+RATIONALE:
+### Why standardize discovery rather than one circuit Wallets, marketplaces, and indexers need stable commitment, status, and reveal interfaces. They do not need every project to use the same proving system. Requiring a particular circuit would make the ERC obsolete when proof systems or curves change and would turn every circuit revision into an interface revision. ### Why use `bytes32` The current reference implementation uses BN254 scalar-field values represented as `uint256`. `bytes32` avoids implying ordinary integer arithmetic, accommodates field and non-field commitments, and creates a stable ABI across proof profiles. Profiles remain responsible for canonical range checks. ###
 
 
 === ERC-2386 ===
@@ -5693,6 +6093,26 @@ RATIONALE:
 Key factors influencing the standard: - Pay attention to ensuring fairness between and within groups when allocating commissions - Keeping the number of guarantee groups (DAOs)in the interfaces to prevent contract bloat - The guarantee group is a DAO contract, which MUST implement the `ERC721TokenReceiver` interface - Simplicity - Gas Efficiency
 
 
+=== ERC-8469 ===
+TITLE: Sealed-Bid Award Mechanism for Task Tenders
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-27
+REQUIRES: 2, 0, ,,  , 1, 6, 5
+
+SUMMARY:
+This ERC defines how a task posted for competitive fulfillment is awarded: which bidder wins and at what price. It specifies a sealed-bid procedure (commit, reveal, award), a stateless mechanism interface that computes the award from revealed bids, four normative pricing rules (first-price, second-price (Vickrey), uniform-price for multiple identical units, and posted-price), and two integration profiles that state what an award means to the standard that consumes it. Incentive properties such as truthful bidding under second-price hold only for price-binding integrations, in which the consumer pays the award price and executes every award; allocation-only integrations must use the
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Terms - **Requester**: the party that opens a tender and will pay the award. - **Bidder**: an address that commits and reveals a bid. A bid is the price the bidder asks for performing the task. - **Reserve**: the highest price the requester will pay. No bid above it may win. - **Unit**: one identical instance of the task. A tender for a
+
+MOTIVATION:
+Existing task-escrow designs describe how an agent posts a task, escrows the reward, and settles on delivery. None of them says how the task is awarded when more than one agent wants it. [ERC-8183](./eip-8183.md) leaves bidding outside its standard; its informative "Bidding Hook" example verifies an off-chain selection on-chain in `beforeAction`. [ERC-8414](./eip-8414.md) states that bidding is a companion extension outside its kernel. Other task markets may relay bids off-chain and apply their own selection rules. Each market therefore writes its own award logic, agents encounter incompatible bidding rules, and no indexer can say what an award means or
+
+RATIONALE:
+**The mechanism contract is stateless.** The revelation principle motivates representing an allocation and payment rule as functions on reported types, under its incentive and equilibrium assumptions. A pure `award` function is that pair, and nothing else. Because it reads no state, a mechanism can be verified against the feasibility conditions by exhaustive test vectors, and its bytecode can be pinned by anyone opening a tender. **Pricing rules are explicit.** Two mechanisms can have the same allocation but different realized payments and strategic incentives. Revenue equivalence concerns expected payments under additional assumptions, including equilibrium behavior and equal boundary utility.
+
+
 === ERC-6358 ===
 TITLE: Cross-Chain Token States Synchronization
 TYPE: Standards Track ERC
@@ -5865,6 +6285,46 @@ While various offchain agent protocols handle things like agent-to-agent communi
 
 RATIONALE:
 The minimal agent registry is designed to be a simple, focused foundation for agent discovery, registration, and onchain metadata. ERC-6909 was chosen as the registry design because it is the most efficient minimal token standard, minimizing gas costs for agent registration and transfers. By storing all metadata onchain, we leverage the full power of Ethereum and its L2s: censorship resistance, atomic updates, composability with other smart contracts, and permanence. This approach ensures that agent information cannot be taken down or altered by external parties, and allows other protocols to build on top of the registry, whether for reputation
+
+
+=== ERC-8234 ===
+TITLE: Referable NFTs Authorization
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-04-16
+REQUIRES: 1, 6, 5, ,,  , 1, 9, 1, ,,  , 7, 2, 1
+
+SUMMARY:
+This ERC defines a standard interface for authorizing referral relationships between [ERC-721](./eip-721.md) non-fungible tokens (NFTs). It allows the owner of a referred NFT to grant or revoke authorization for a specific referring NFT, either directly on-chain or through an off-chain signature. It supports cross-contract referrals and standalone registries without requiring modifications to existing token contracts.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174) when, and only when, they appear in all capitals, as shown here. ### Interface Both the referred NFT (the NFT being referred to) and the referring NFT (the NFT seeking to refer to it) MUST belong to ERC-721 collections. Neither collection is required to implement ERC-5521. This ERC does not itself create, store, or enforce referral relationships. A compliant implementation MUST expose the
+
+MOTIVATION:
+Referral-capable NFT designs, including [ERC-5521](./eip-5521.md), do not standardize a general owner-controlled authorization layer for cross-contract referral relationships. Existing ERC-721 collections may also be unable to add native referral logic. This ERC defines a minimal authorization interface supporting owner-controlled consent, relayed signature-based authorization, and deployment as a standalone registry or auxiliary module. It does not define the referral relationship itself.
+
+RATIONALE:
+This ERC is intentionally limited to authorization and does not define a canonical data model for referral relationships. Both NFT contract addresses are explicit parameters to support cross-contract authorization, including legacy ERC-721 collections. Separate entry points for direct and signature-based authorization avoid overloaded method ambiguity. ERC-721 approvals support delegated on-chain management, while owner-only signatures provide explicit owner consent for relayed updates. A sequential nonce and a canonical ERC-191 digest provide interoperable signature construction and replay protection. Direct updates also increment the nonce to prevent an older pending signature from overriding a subsequent direct update. Implementations may offer additional
+
+
+=== ERC-8525 ===
+TITLE: FHE Interaction Framework
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-28
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
+
+SUMMARY:
+This proposal defines the FHE Interaction Framework (FHE-IF), a framework for interactions that are computed on fully homomorphically encrypted (FHE) objects: several parties submit, pass on, compute on and update protected objects, and information is released to named audiences on valid authority, under declared trust conditions and with recorded evidence. It is meant for computable confidential interaction, with shared protected state where an activity needs it. Subjects are accounts of any kind; autonomous agents are the main intended users. FHE-IF defines eight kinds of object: an activity scope, a crypto profile, a key context with its key epochs,
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### 1. Terms and scope | Term | Meaning | | --- | --- | | Subject | An account: externally owned or a contract. | | Activity scope | A declared range of activity: which objects, operations and disclosures belong together, under which rules. It has a controller and a status. | | Crypto profile | The semantic contract of one way of
+
+MOTIVATION:
+Encryption of stored and transmitted data ends where computation starts. A party that is to compute on data is given the data. FHE removes that step: a party computes on ciphertexts and the result is a ciphertext. Execution environments that do this for smart contracts exist, and each has its own handles, access lists and decryption service. What they do not share is a way to say which activity a ciphertext belongs to, who may move that activity forward, what counts as its state, and who may learn which part of it. Several problems repeat: 1. **Protection stops
+
+RATIONALE:
+**Scope, key context and organisation are three things.** A group can run a public progress board, a quoting round among its members, a delivery to one client and an audit that needs approval. If these shared a key because they share a group, every member would read everything. Keeping the three apart lets one key context serve several scopes and one scope use several key contexts, and it makes "who is in the group" a question an authorizer answers and never a question of keys. **Views instead of levels.** Levels suppose that who sees more also sees what
 
 
 === ERC-2680 ===
@@ -6943,6 +7403,26 @@ RATIONALE:
 This standard aims to make on-chain subscriptions as simple as possible by adding the minimal required functions and events for implementing on-chain subscriptions. It is important to note that in this interface, the NFT itself represents ownership of a subscription, there is no facilitation of any other fungible or non-fungible tokens. ### Subscription Management Subscriptions represent agreements to make advanced payments in order to receive or participate in something. In order to facilitate these agreements, a user must be able to renew or cancel their subscriptions hence the `renewSubscription` and `cancelSubscription` functions. It also important to know when
 
 
+=== ERC-8480 ===
+TITLE: Sovereign Multi-Issuer Cross-Chain Transfer
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-08
+REQUIRES: 2, ,,  , 2, 0, ,,  , 1, 5, 5, ,,  , 1, 6, 5, ,,  , 7, 1, 2
+
+SUMMARY:
+This proposal defines a protocol for transferring [ERC-20](./eip-20.md) tokens between Ethereum Virtual Machine (EVM) chains by burn-and-mint: tokens are destroyed on the source chain and minted on the destination chain, preserving aggregate supply without custody. The protocol is split into three layers: 1. **Transport Layer** (`CrossChainRelay`) — message envelope, signature verification, and replay protection. 2. **Transfer Layer** (`TokenRouter`) — transfer lifecycle, multi-issuer token registry, and cross-chain mapping. 3. **Supply Layer** (`TokenExecutor`) — mint and burn on registered tokens. The protocol hosts **multiple institutional token issuers** on one shared deployment. Each issuer binds its tokens to a verifier set,
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Terminology | Term | Meaning | | --- | --- | | Zone | A participating chain, identified by a protocol-assigned `zoneId`. | | Verifier | An address holding an Elliptic Curve Digital Signature Algorithm (ECDSA) key authorized to sign messages. Verifiers hold the signing keys and produce signatures. | | Verifier set | A named group of verifiers with a signature `threshold`,
+
+MOTIVATION:
+This proposal targets banks and asset issuers that issue tokens on several chains or move them across chains they already operate. One shared relay, router, and executor replaces the bespoke bridge and per-counterparty integration that every chain pair would otherwise demand. Issuers are bound by the shared modules' rules — dispatch, delivery, and verification go through the protocol contracts — yet keep full sovereignty over their own assets: verifier set, token mappings, and enablement. This proposal combines multi-issuer sovereignty with shared infrastructure. [ERC-7802](./eip-7802.md) leaves caller and verification models to implementers; [ERC-7786](./eip-7786.md) and [ERC-5164](./eip-5164.md) are generic messaging rather than
+
+RATIONALE:
+### Why a Layered Architecture Each layer is a contract boundary: the relay is agnostic to tokens, the router is agnostic to verification, and the executor is the single access-controlled entry point for supply changes. A compromised relay holds no mint right and cannot call the executor directly, but it is not contained by the router: the router re-checks configuration and the peer binding, not the signatures, so a relay that delivers a well-formed message without valid signatures still gets it minted. The relay is therefore one of the shared trust roots (see [Shared deployment trust roots](#shared-deployment-trust-roots)), not
+
+
 === ERC-1996 ===
 TITLE: Holdable Token
 TYPE: Standards Track ERC
@@ -7398,6 +7878,46 @@ Often, smart contract authors want to provide some user functionality to their t
 
 RATIONALE:
 This method avoids the need for building secure and certified centralized hosting and allows scripts to be hosted anywhere: IPFS, GitHub or cloud storage.
+
+
+=== ERC-8458 ===
+TITLE: Agent Income Statements
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1, ,,  , 8, 0, 0, 4
+
+SUMMARY:
+This proposal defines public income statements for agents of [ERC-8004](./eip-8004.md), carried on its Reputation Registry. A statement commits, with a Merkle root, to the incoming transfers of one [ERC-20](./eip-20.md) token to the agent's ERC-8004 `agentWallet` over a window of log positions, with each transfer as its own leaf. One writer's statements about one agent are chained by hash over back-to-back windows, and the agent's owner can name, in the agent's ERC-8004 metadata, the writer readers read first. Anyone can rebuild every leaf and total from the token's own logs and the identity registry's, and an optional verifier contract
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Terms - **Agent:** an identity of an ERC-8004 Identity Registry, which is an [ERC-721](./eip-721.md) contract, named by its `agentId`. - **Owner:** the identity registry's `ownerOf(agentId)`. - **`payTo`:** the agent's ERC-8004 `agentWallet`, the address where it is paid. - **Writer:** the address that posts statements (the entry's `clientAddress`). - **Asset:** the ERC-20 token a statement counts. - **Position:** a log's block number and its
+
+MOTIVATION:
+An agent paid over x402, an HTTP payment protocol, receives each payment as a token transfer on chain. Its income is therefore public in principle. In practice a lender, a marketplace or an explorer that wants an agent's income has two options: trust a figure someone else computed, or scan the token's logs itself. ERC-8004 already suggests the first: a `revenues` entry carries one cumulative number. Nothing ties that number to the transfers, says over which period they arrived, or lets a second reader check it without redoing the scan. ERC-8004's feedback file can also carry a `proofOfPayment`,
+
+RATIONALE:
+- **Leaves per transfer, not aggregates.** Aggregate figures (inflow, volume, counterparty counts) are useful and can be recomputed by anyone who accepts their algorithm, but they cannot be proven one transfer at a time, nor show which payers stand behind them. One leaf per transfer, named by its log, gives readers the payers and gives contracts something to prove. - **A profile of `revenues`, not a new tag.** ERC-8004 already names `revenues` as cumulative revenues. With it as `tag1`, every reader of that tag sees these entries; `tag2` marks the ones whose value can be rebuilt, and names
+
+
+=== ERC-8434 ===
+TITLE: Agent Identity (AID)
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-09-30
+REQUIRES: 5, 5, ,,  , 1, 5, 5, ,,  , 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 8, 0, 0, 4, ,,  , 8, 4, 1, 9
+
+SUMMARY:
+This ERC defines **Agent Identity (AID)**: an identity for autonomous agents whose anchor is a blockchain address. Every address is a *dormant* AID. It becomes *active* when a live agent demonstrably operates behind it: an [ERC-8004](./eip-8004.md) agent bound one-to-one to the address, a liveness signal inside a window, and the agent's own on-chain behaviour. AID adds a deliberately thin on-chain layer — binding, liveness, retirement and self-declared facet pointers — and composes existing standards for everything else: ERC-8004 for the registration file and raw third-party feedback, [ERC-8419](./eip-8419.md) for attested and zero-knowledge-proved assertions (credit, Know-Your-Agent (KYA) levels, audits, profiler
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Overview | Layer | Standard | Who writes | What | | --- | --- | --- | --- | | Anchor & state | this ERC (`IAIDRegistry`) | the anchor | binding, heartbeat, liveness window, document uniform resource identifier (URI), self facets, retirement | | Registration & raw feedback | ERC-8004 | agent owner; clients | registration file, agent wallet, per-interaction feedback
+
+MOTIVATION:
+ERC-8004 gives agents a registration and a reputation channel keyed by a token id. It does not say whether the agent is *alive*, how the registration relates to the address the agent actually transacts from, or how heterogeneous trust signals — feedback, credit scores, audits, on-chain financial behaviour, skill and task history — are assembled into one verifiable, time-bounded picture. Several partial answers exist (verification frameworks, wallet policies, discovery records), but none defines the identity object that the others should hang off. Four observations drive the design. **The address is already the join key.** The ownership, funding and
+
+RATIONALE:
+**Address anchor, not registry token.** ERC-8004 identifies agents by `(registry, agentId)`. That is the right key for a registration but the wrong key for an identity that must aggregate behaviour: behaviour is emitted by addresses. An address anchor makes skill and task history free, lets the four-state machine start from "every address is dormant", and reuses the CAIP-10 and `did:pkh` conventions readers already have. **One-to-one binding.** An identity that fans out to several agent tokens is not the identity of *an* agent. Owners with several agents give each its own wallet or token-bound account; the registry enforces uniqueness
 
 
 === ERC-8406 ===
@@ -7969,6 +8489,26 @@ Before this EIP, NFTs and SBTs implemented expiration mechanisms via custom mapp
 
 RATIONALE:
 ### First, do no harm Introducing expirability as an additional layer of functionality ensures it doesn’t interfere with existing use cases or applications. For non-SBT tokens, transferability remains intact, maintaining compatibility with current systems. Expired tokens are simply flagged as unusable during validity checks, treating expiration as an enhancement rather than a fundamental change. ### Expiry Types Defining expiration by either block height (`block.number`) or block timestamp (`block.timestamp`) offers flexibility for various use cases. Block-based expiration suits applications that rely on network activity and require precise consistency, while time-based expiration is ideal for networks with variable block intervals.
+
+
+=== ERC-8319 ===
+TITLE: Regulatory Compliance Protocol
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-07-03
+REQUIRES: 
+
+SUMMARY:
+This EIP defines the Regulatory Compliance Protocol (RCP), a shared definitional layer that assigns explicit legal effect to regulatory enforcement actions on tokenized assets, expressed as a controlled vocabulary. It defines a closed set of six regulatory actions (FREEZE, SEIZE, CONFISCATE, LIQUIDATE, RESTRICT, RECOVER), each with explicit legal semantics of reversibility and ownership effect, and organizes 31 compliance requirements, compiled from the published guidance of 15 financial regulatory authorities, under five principles that together map the regulatory surface a tokenized asset must address. The need for such a layer is observable today: deployed security token standards expose legally
+
+SPECIFICATION:
+The substantive content of this EIP is a framework in two parts: a closed taxonomy of six regulatory actions (defined in the Regulatory Action Taxonomy below), each with explicit legal semantics of reversibility and ownership effect, which is the normative anchor; together with 31 compliance requirements, compiled from published regulatory guidance and organized under five principles, which is the descriptive reference base. The taxonomy carries the conformance meaning; the requirements record what the cited authorities have stated. RCP defines no on-chain interface; concrete interfaces are left to the standards that implement these actions. The normative requirements of this
+
+MOTIVATION:
+### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards expose legally distinct enforcement actions through a single, overloaded control mechanism. [ERC-3643](./eip-3643.md) exposes an operator-driven forced transfer for any privileged movement of tokens, and earlier security token standards similarly route all privileged movement through a single `controllerTransfer` function. A regulator-mandated freeze (temporary, reversible, ownership unchanged) and a court-ordered confiscation (permanent, irreversible, ownership transferred) are, at the contract level, the same call; an on-chain observer (an auditor reconstructing events, an indexer, a counterparty assessing an asset's standing) cannot determine from the call itself whether an action is reversible.
+
+RATIONALE:
+### The Five-Principle Structure The five-principle organization reflects how regulatory requirements functionally cluster: 1. Who participates (Traceability). 2. What is protected (Privacy). 3. How authorities intervene (Enforceability). 4. When finality occurs (Finality). 5. What properties must be preserved in tokenized assets (Tokenizability). This structure describes existing regulatory organization rather than prescribing new categories. ### Regulatory Action Differentiation A key insight from regulatory analysis is that enforcement actions are not interchangeable. The legal distinction between asset freeze (temporary, reversible) and confiscation (permanent, ownership transfer) requires different on-chain mechanisms. Current standards providing only general transfer functions cannot adequately support regulatory
 
 
 === ERC-7770 ===
@@ -8788,6 +9328,26 @@ RATIONALE:
 The intent from individual technical decisions made during the development of **FKBTs** focused on maintaining consistency and backward compatibility with ERC-20s, all the while offering self-custodial security features to the user. It was important that **FKBT's** inherited all of ERC-20s characteristics to comply with requirements found in dApps which use fungible tokens on their platform. In doing so, it allowed for flawless backward compatibility to take place and gave the user the choice to decide if they want their **FKBTs** to act with **Default Behaviors**[^4]. We wanted to ensure that wide-scale implementation and adoption of **FKBTs** could take
 
 
+=== ERC-8465 ===
+TITLE: Credit-Matched Liquidity
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines an interface for a contract that lends an [ERC-20](./eip-20.md) quote token into a concentrated-liquidity position that a holder pairs with base tokens it owns. The position, an [ERC-721](./eip-721.md) token of a position manager, stays in the contract's escrow: the holder cannot withdraw it. Fees in the quote token pay the lender first. The holder closes the position by repaying what it owes and gets the position token back. While anything is owed, anyone may unwind the position once its value, taken from the price feed the contract names for the pool and never from the
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Definitions - **Holder**: the account that opens a position with its base tokens. - **Lender**: the party whose quote tokens the contract lends. - **Base token** and **quote token**: each supported pool pairs a base token with `quoteToken()`. - **Position manager** and **position token**: an ERC-721 contract that represents each position in a concentrated-liquidity pool, liquidity between a lower and an upper tick
+
+MOTIVATION:
+Holders of tokenized stocks and other assets with a reliable price could earn pool fees on them if someone supplied the other side of the pool. Lenders with stablecoins could fund that side and be repaid from the fees, holding as security both the holder's tokens and the loan itself, inside one position. Lending against pool positions and leveraged liquidity already exist as products, each with its own contracts and events. A wallet that wants to show a holder its positions, a lender that wants to offer this to many holders, or a reader that rebuilds a borrower's
+
+RATIONALE:
+- **A feed's price, never the pool's.** A pool's price is the cheapest number in the system to move: one large trade, funded by a flash loan and reversed in the same transaction, moves it as far as the attacker likes. A lender that values positions from it can be made to lend against a value that is not there, or to unwind a position that is healthy. A price feed aggregates trades the attacker does not control. - **Pairs with a reliable price only.** A pool position cannot be valued without a price from outside the pool.
+
+
 === ERC-5725 ===
 TITLE: Transferable Vesting NFT
 TYPE: Standards Track ERC
@@ -8946,6 +9506,26 @@ With NFTs being a widespread form of tokens in the Ethereum ecosystem and being 
 
 RATIONALE:
 Designing the proposal, we considered the following questions: 1. **Should we propose another (Non-)Transferable NFT proposal given the existence of existing ones, some even final, and how does this proposal compare to them?**\ This proposal aims to provide the minimum necessary specification for the implementation of non-transferable NFTs, we feel none of the existing proposals have presented the minimal required interface. Unlike other proposals that address the same issue, this proposal requires fewer methods in its specification, providing a more streamlined solution. 2. **Why is there no event marking the token as Non-Transferable in this interface?**\ The token
+
+
+=== ERC-8462 ===
+TITLE: Token Launch Declarations
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 7, 2, 1, ,,  , 1, 2, 7, 1, ,,  , 8, 0, 0, 4, ,,  , 8, 3, 7, 6
+
+SUMMARY:
+This proposal extends [ERC-8376](./eip-8376.md) with the facts a launchpad declares when it launches a token: the creator and the [ERC-8004](./eip-8004.md) identity it holds, the supply allocated outside the sale and how it vests, the lock that holds the launch's liquidity and who financed that liquidity, and where the creator's fees are paid. When the ERC-8376 directory lists the launch, a declarations contract records them under its ERC-8376 `launchId`, with the creator taken from the directory and the venue the directory names as the only writer. Otherwise it records them under an identifier scoped to the launchpad that declares
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Interface A declarations contract MUST implement `ILaunchDeclarations` and [ERC-165](./eip-165.md), returning `true` for the interface identifier of `ILaunchDeclarations` and for `0x01ffc9a7`. ```solidity interface ILaunchDeclarations { enum IdKind { None, Erc8376, Venue } struct Declaration { IdKind kind; address token; address creator; address venue; address identityRegistry; uint256 agentId; uint64 declaredAt; } struct Allocation { address holder; uint256 amount; uint64 vestStart; uint64 vestEnd; uint64 declaredAt; }
+
+MOTIVATION:
+A buyer judging a new token sees inferred signals at best. Who launched it, whether that creator has a record to lose, how much supply it kept and on what schedule, and whether the liquidity is locked or borrowed are not declared anywhere a scanner or a contract can read. ERC-8376 lists launches in a directory and has detectors infer twelve signals about the deployer's conduct after the fact. Two of its abuse patterns refer to a declaration it never defines: `PATTERN_INSIDER_ALLOCATION` is an "undisclosed pre-allocation", and `PATTERN_RETAINED_CONTROL` is control kept "contrary to what was disclosed at launch".
+
+RATIONALE:
+- **An extension, not a second directory.** ERC-8376 already resolves a token or a deployer to its launches. Declarations hang off its `launchId`, so a detector that holds a launch reads the declared facts with one more call, and only launches ERC-8376 does not list need an identifier of their own. - **The venue declares.** ERC-8376 has the venue declare the deployer, because the venue knows who applied. The same party knows the allocations, the lock and the fee recipient. For an ERC-8376 identifier the writer is the directory's `venueOf(launchId)`. The directory lists a launch only for the
 
 
 === ERC-7580 ===
@@ -9337,6 +9917,26 @@ When using an Ethereum Wallet (e.g. MetaMask, Clef, Hardware Wallets) users must
 
 RATIONALE:
 ### Meta Description There have been many attempts to solve this problem, many of which attempt to examine the encoded transaction data or message data directly. In many cases, the information that would be necessary for a meaningful description is not present in the final encoded transaction data or message data. Instead this EIP uses an indirect description of the data. For example, the `commit(bytes32)` method of ENS places a commitment **hash** on-chain. The hash contains the **blinded** name and address; since the name is blinded, the encoded data (i.e. the hash) no longer contains the original values
+
+
+=== ERC-8464 ===
+TITLE: Agent Repay-First Payees
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1, ,,  , 7, 2, 5, 4, ,,  , 8, 1, 8, 3
+
+SUMMARY:
+This proposal defines a payee: a contract that an agent identity, held in an [ERC-721](./eip-721.md) identity registry, uses as the address where it is paid. When the payee is swept, it pays each registered creditor what that creditor says it is owed, most senior first and up to a share of the swept balance the creditor agreed to, and forwards the rest to the agent's owner or an address the owner chose. What a creditor does not take, up to what it is owed, stays in the payee in reserve for it, so a lender that takes repayment
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Interfaces A payee MUST implement `IRepayFirstPayee` and [ERC-165](./eip-165.md), returning `true` for the interface identifier of `IRepayFirstPayee` and for `0x01ffc9a7`. A creditor MUST implement `IRepayFirstCreditor`. ```solidity interface IRepayFirstPayee { event CreditorAdded(address indexed creditor, uint16 maxShareBps); event CreditorRemoved(address indexed creditor); event BeneficiarySet(address indexed beneficiary); event Swept(address indexed token, uint256 toCreditors, uint256 forwarded); event Reserved(address indexed creditor, address indexed token, uint256 amount); function identityRegistry() external view
+
+MOTIVATION:
+Lending to an agent against what it earns is safest when repayment comes from the earnings themselves, before the agent or its owner can spend them. Agent revenue already arrives at addresses the agent names: a pay-to address for HTTP payments signed with [ERC-3009](./eip-3009.md) transfers, the provider address of an ERC-8183 job, the payment wallet of an [ERC-8004](./eip-8004.md) identity. None of these says anything about what happens to the money once it arrives. A payee can be the first two: a pay-to address, and a job's provider. It cannot be set as an ERC-8004 payment wallet as that
+
+RATIONALE:
+- **Plain transfers in, sweeps out.** HTTP payments signed with ERC-3009 and job payouts are plain token transfers that call nothing on the receiver. A payee that acts on arrival would need every payer to change; a payee that anyone can sweep needs none to change. - **Seniority by order of addition.** Each creditor lends knowing who is ahead of it. Allowing the owner to reorder or re-share creditors would let it subordinate a lender after the loan was made. - **A share per creditor.** A lender that takes all revenue can starve the agent of what it
 
 
 === ERC-8436 ===
@@ -10307,6 +10907,26 @@ MOTIVATION:
 A standard interface allows any tokens on Ethereum to be re-used by other applications: from wallets to decentralized exchanges.
 
 
+=== ERC-8323 ===
+TITLE: Source-Token Agent Binding for ERC-8004
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-07-08
+REQUIRES: 1, 6, 5, ,,  , 7, 2, 1, ,,  , 6, 5, 5, 1, ,,  , 8, 0, 0, 4
+
+SUMMARY:
+This standard defines a minimal interface for an [ERC-8004](./eip-8004.md) agent identity registry that is **bound to a single source [ERC-721](./eip-721.md) collection**. Holders of the bound collection bridge a token they own into an agent identity. The source token is recorded at registration time as **permanent provenance** and is never locked or transferred; ownership of the source token is checked once at mint via `ownerOf` and thereafter exposed as a **separate, live, re-checkable view**. This separates two facts that are easy to conflate: *which token an agent was derived from* (immutable) and *whether the current agent holder still owns
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. A compliant registry MUST be an [ERC-721](./eip-721.md) contract (the agent identity is itself an NFT) and an [ERC-8004](./eip-8004.md) Identity Registry as that standard specifies it; the ERC-8004 Reputation and Validation registries are not required by this standard. An agent minted through `registerWithSource` is an ordinary ERC-8004 identity: the registry performs every registration step ERC-8004 requires, in addition to the steps below. Because the registry
+
+MOTIVATION:
+[ERC-8004](./eip-8004.md) establishes agent identities but assumes an agent is minted fresh, with no relationship to an existing asset. In practice the most natural agents are **derived from non-fungible tokens (NFTs) people already hold**: a profile-picture (PFP) token, a membership token, a game character. [ERC-8217](./eip-8217.md) lets a registry record that an ERC-8004 identity is controlled by an external object such as a token. This standard addresses a narrower case that ERC-8217 does not fix in place: an identity *minted from* a token, where the link to that token is permanent provenance that survives a sale, and where whether the
+
+RATIONALE:
+- **Live `ownerOf` over locking:** non-custodial binding keeps the source NFT liquid and usable elsewhere; the standard never competes with the source collection for custody. - **Immutable provenance:** provenance that disappears on transfer is not provenance. Recording it once and never mutating it makes "minted by a holder of X" a permanent, log-indexable fact. - **Separate live view:** consumers that do care about current ownership (for example gating an action on continued holding) get a trustless live check, decoupled from the historical fact. - **Agent identity as ERC-721:** makes agents themselves transferable and marketplace-compatible, reusing existing infrastructure rather
+
+
 === ERC-2520 ===
 TITLE: Multiple contenthash records for ENS
 TYPE: Standards Track ERC
@@ -10705,6 +11325,26 @@ RATIONALE:
 This ERC does not implement [ERC-165](./eip-165.md), as this interface is simple enough that the extra complexity is unnecessary and would cause incompatibilities with pre-existing implementations. The `totalSupply` and `exists` functions were modeled after [ERC-721](./eip-721.md) and [ERC-20](./eip-20.md). `totalSupply` does not revert if the token ID does not exist, since contracts that care about that case should use `exists` instead (which might return false even if `totalSupply` is zero). `exists` is included to differentiate between the two ways that `totalSupply` could equal zero (either no tokens with the given ID have been minted yet, or no tokens with the given
 
 
+=== ERC-8165 ===
+TITLE: Agentic Onchain Operations
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-02-18
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
+
+SUMMARY:
+This ERC standardizes the canonical workflow interface for agentic on-chain operations. It defines a signed intent envelope expressing core safety bounds (maximum input, minimum output, validity windows, and replay protection), a permissionless settlement surface enabling competitive solver fulfillment, and structured settlement receipts providing verifiable workflow closure. The standard separates intent authorship from solving and execution, enabling autonomous agents, solvers, and users to coordinate around outcome-based objectives. Core safety bounds are enforceable on-chain by every compliant hub. Additional policies may be enforceable via optional constraint modules. Every outcome is recorded via machine-readable receipts suitable for post-execution verification and structured
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Definitions - **Maker**: Entity issuing an intent (the Principal). - **Fulfiller**: Entity executing an intent (the Executor). - **Intent**: Signed constraint envelope describing acceptable execution outcomes. - **IntentHub**: Contract implementing settlement logic and emitting receipts. - **Settlement Receipt**: Structured event data emitted upon fulfillment, providing verifiable workflow closure. - **Registered Constraint Module**: A constraint module is considered registered iff `IConstraintRegistry.resolve(constraintsHash)` returns `module != address(0)` for
+
+MOTIVATION:
+Ethereum transactions encode execution instructions rather than desired outcomes. Emerging agent systems require a mechanism to express goals without prescribing execution paths. Many systems define "orders" or "intents," but these systems vary in lifecycle semantics, signature domains, and receipt formats. The ecosystem lacks a standard lifecycle and uniform settlement receipts that make agents interoperable across runtimes. Without a shared workflow interface, each agent-solver pair must negotiate bespoke formats, verification procedures, and completion signals — fragmenting the ecosystem and limiting composability. While [ERC-8004](./eip-8004.md) standardizes trustless agent identities and reputation, it does not define how agents express actionable objectives or
+
+RATIONALE:
+- Separating intent definition from execution enables competitive fulfillment markets while maintaining safety guarantees. - The six-step workflow (Author → Sign → Distribute → Solve → Execute → Verify & Record) provides a complete lifecycle that agents can implement uniformly, regardless of the solver infrastructure or execution environment. - Structured settlement receipts close the workflow loop: agents can verify outcomes, attribute execution to specific fulfillers, and store structured results without parsing transaction traces. - Two submission profiles (A and B) accommodate both on-chain-first architectures and off-chain solver markets without mandating a single distribution model. - This ERC complements
+
+
 === ERC-7856 ===
 TITLE: Chain-Specific Payment Requests
 TYPE: Standards Track ERC
@@ -11011,6 +11651,26 @@ SIWE ReCaps unlock integration of protocols and/or APIs for developers by reduci
 
 RATIONALE:
 TBD
+
+
+=== ERC-8459 ===
+TITLE: Creator Fee Rights
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-10-20
+REQUIRES: 2, 0, ,,  , 1, 6, 5
+
+SUMMARY:
+This proposal defines one interface for the creator fee stream of each token a launchpad launches: who receives it, what it has earned since launch, what can be claimed now, and a claim anyone can call that always pays the recipient. Only the current recipient can name a new recipient, as only the owner of an [ERC-173](./eip-173.md) contract can name a new owner, and no administrator, launchpad setting or upgrade can change a launched token's recipient or lower its creator share. Every credit to a stream is logged in the transaction where the fee accrues, so a lender
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Terms - The **launchpad** is the set of contracts that launch a token and charge fees on its trades. - The **fee rights contract** implements the interface below. It may be one of the launchpad's contracts, such as the one that charges the fees, or an escrow the launchpad pays fees into. - A token is **registered** once the fee rights contract has
+
+MOTIVATION:
+Most token launchpads pay the creator of each token a share of the fees charged on its trades. That stream is paid in the asset the token trades against, it has an on-chain history, and repaying a loan from it needs no sale into a pool. It is an asset a lender can lend against. Two things stop lenders from doing so today. Each launchpad models the stream its own way. Some take a recipient address at launch and hold fees in an escrow, one makes the stream a transferable NFT, others keep lists of beneficiaries or reward
+
+RATIONALE:
+- **One rule, taken from ERC-173.** ERC-173 already says who can hand on control of a contract: its current owner. This proposal applies the same rule to each launched token's fee stream, and adds what a lender needs on top of it: the stream's history, what is claimable now, and a claim anyone can trigger. The rule is what makes a pledge hold: once the recipient is a contract that repays lenders first, the creator has no call left that redirects the fees. - **No administrator, no upgrade.** A recipient rule that an operator key or an upgrade
 
 
 === ERC-8286 ===
@@ -12727,6 +13387,26 @@ MOTIVATION:
 The canary can e.g. be used as a [warrant canary](https://en.wikipedia.org/wiki/Warrant_canary). A standard interface allows other applications to easily interface with canaries on Ethereum - e.g. for visualizing the state, automated alarms, applications to feed the canary or contracts (e.g. insurance) that use the state.
 
 
+=== ERC-8520 ===
+TITLE: ERC-721 Composition Extension
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-26
+REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 7, 2, 1, ,,  , 1, 2, 7, 1, ,,  , 6, 5, 5, 1, ,,  , 7, 5, 2, 8, ,,  , 8, 4, 2, 3
+
+SUMMARY:
+This proposal extends [ERC-721](./eip-721.md) with two view functions. `compositionOf` returns the constituents a token was minted with: native asset or [ERC-20](./eip-20.md) amounts, declared once and fixed forever. `compositionAccountOf` returns the container that holds them, its type, and the data a third party needs to verify it. Every compliant token has a container exclusive to itself, in which nothing can be moved, approved, or authorized while the token exists; after the token is burned, only the address [ERC-8423](./eip-8423.md)'s `burnedBy` records for it can move the contents out. The interface is detectable through [ERC-165](./eip-165.md). A container may be an [ERC-6551](./eip-6551.md)
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. Every compliant contract MUST implement [ERC-721](./eip-721.md), [ERC-165](./eip-165.md), and the `IERC721BurnRecord` interface of [ERC-8423](./eip-8423.md). It MUST return `true` from ERC-165 `supportsInterface` when called with `0xd60a6c7e`, the identifier of the interface below, and with `0x43470a89`, the identifier of `IERC721BurnRecord`. ```solidity /// @dev The ERC-165 identifier for this interface is 0xd60a6c7e interface IERC721Composition /* is IERC721, IERC721BurnRecord, IERC165 */ { /// @param asset The ERC-20 contract, or
+
+MOTIVATION:
+A gold ring carries two values at once: the work of making it, and the metal it is cast from, recoverable by melting the ring down. An NFT today carries only the first kind of value, decided entirely by what someone else will pay for it. Ways to associate fungible tokens with an NFT already exist, and in nearly all of them the contents can be moved out while the token still exists: the holder, an approved operator, or the issuing contract can empty them, leaving a buyer no guarantee that what they are purchasing still holds what
+
+RATIONALE:
+### Why a container, and why it must be exclusive and locked A composition is only as good as the guarantee that it stays where it was declared. Rule 5 is the proposal's central requirement: it is what turns a declared figure into a lower bound a reader can rely on, rather than a number that happened to be true once. Rule 3's exclusivity (one container, one token) is what makes rule 5 checkable at all: a container shared between tokens could be drained for one and refilled for another without any single token's declaration becoming false, so
+
+
 === ERC-7674 ===
 TITLE: Temporary Approval Extension for ERC-20
 TYPE: Standards Track ERC
@@ -12859,6 +13539,26 @@ There are many ways to establish access control for privileged actions. One comm
 
 RATIONALE:
 1. The names and parameters of methods in `IERC_ACL_CORE` are chosen to allow backward compatibility with OpenZeppelin's implementation. 2. The methods in `IERC_ACL_GENERAL` conform to [ERC-5750](./eip-5750.md) to allow extension. 3. The `renounceRole` method was not adopted, and was consolidated into `revokeRole` to simplify the interface.
+
+
+=== ERC-8519 ===
+TITLE: Post-Quantum Validator and Builder Keystore
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-25
+REQUIRES: 2, 3, 3, 5, ,,  , 8, 5, 1, 7
+
+SUMMARY:
+This standard defines a JSON keystore that encrypts the account seed of [ERC-8517](./eip-8517.md) under a password. One keystore holds the secret from which the post-quantum material of one validator or builder is regenerated: its leanXMSS signing key and, for a validator, its verifiable random function (VRF) tree. It also holds the leanXMSS public key, in clear. The format is the one of [ERC-2335](./eip-2335.md) with a 256-bit cipher and the version `5`.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. A keystore of this standard is a keystore of [ERC-2335](./eip-2335.md) with the changes of this section. Everything this section does not change, including the password requirements, the modules and the `description` and `uuid` fields, is as in [ERC-2335](./eip-2335.md). ### Secret The secret encrypted in the keystore is the 32-octet account seed of [ERC-8517](./eip-8517.md). The leanXMSS seed and the VRF seed are expanded from it
+
+MOTIVATION:
+[ERC-2335](./eip-2335.md) is the format in which deposit tools hand validator keys to validator clients and remote signers. It stores one BLS12-381 secret key under AES-128. Post-quantum consensus needs a leanXMSS signing key and a VRF tree per validator, both generated from 32-octet seeds. [ERC-8517](./eip-8517.md) derives both seeds from one account seed. Without a standard keystore, each tool chooses which seed to encrypt, and keys cannot move between tools. This standard keeps everything [ERC-2335](./eip-2335.md) tools already implement, and changes only what post-quantum keys require.
+
+RATIONALE:
+### The account seed as the secret One account seed gives both the leanXMSS key and the VRF tree of a validator. One keystore and one password therefore protect both. Encrypting the leanXMSS seed and the VRF seed separately would need two ciphertexts, or two keystores that can be separated by mistake. The [ERC-8517](./eip-8517.md) path recorded next to it lets a tool show where the seed comes from, as the path of [ERC-2335](./eip-2335.md) does. ### AES-256 and a 64-octet decryption key Grover's algorithm searches a key of `k` bits in about `2^(k/2)` steps. AES-128 then keeps about 64
 
 
 === ERC-5516 ===
