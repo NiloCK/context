@@ -1449,6 +1449,26 @@ RATIONALE:
 This EIP aims to reduce the total number of validators without changing anything about the economic security of the protocol. It provides a mechanism by which large node operators who control significant amounts of stake can consolidate into fewer validators. We analyze the reasoning behind each of the core
 
 
+=== EIP-8483 ===
+TITLE: Post-Quantum Material Registration
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-11-02
+REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
+
+SUMMARY:
+This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 64 bytes of post-quantum (PQ) material for that validator. The consensus layer records the registered material. How it validates requests and records that material is specified
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants #### Execution layer ##### Shared The validator and builder contracts both use the
+
+MOTIVATION:
+The BLS signatures used by Ethereum consensus are not secure against a sufficiently capable quantum computer. Once such an adversary is credible, a BLS signature no longer proves that a message came from the validator's owner. That includes any message that would announce a new post-quantum key. A migration
+
+RATIONALE:
+### The registered key is checked, and the rest stays open The contract checks a leanXMSS proof of possession of the public key in the first 32 bytes. It does not specify how a later fork uses that key, or what a validator's other 32 bytes mean. The 64
+
+
 === EIP-8390 ===
 TITLE: Remove the Sync Committee
 TYPE: Standards Track Core
@@ -9546,6 +9566,26 @@ The `eth/72` `GetCells` message applies one cell mask to every transaction hash 
 
 RATIONALE:
 ### Indexed masks A parallel mask array has simple semantics but adds 16 bytes for every transaction. The indexed table is equivalent when every mask is unique and is smaller when masks repeat. Requiring first-reference order, unique entries, and no unused entries gives each mapping one canonical encoding. ###
+
+
+=== EIP-8530 ===
+TITLE: Post-Quantum Consensus Signatures
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-03
+REQUIRES: 7, 7, 3, 2, ,,  , 8, 0, 2, 5, ,,  , 8, 2, 0, 5, ,,  , 8, 4, 8, 3
+
+SUMMARY:
+This EIP replaces the Boneh-Lynn-Shacham (BLS) signature scheme with the eXtended Merkle Signature Scheme (XMSS) for consensus signatures. XMSS is a hash-based signature scheme that is believed to be post-quantum secure. Because XMSS has no native aggregation, scalable transparent argument of knowledge (STARK) proofs replace aggregate signatures. Before the
+
+SPECIFICATION:
+### Keys and Signatures XMSS public keys replace BLS public keys in validator and builder structures, and XMSS signatures replace BLS signatures in signed messages. Each message is signed at a leaf (one-time key pair) that depends on the message. Most messages use a leaf derived from their slot
+
+MOTIVATION:
+The consensus layer relies on BLS signatures, which a cryptographically relevant quantum computer (CRQC) could forge, allowing an attacker to sign messages on behalf of any validator. The protocol must switch to a post-quantum signature scheme before there is a credible threat. This EIP defines the minimal set of
+
+RATIONALE:
+### Why XMSS? Hash-based signatures depend only on the security of hash functions, among the most conservative cryptographic assumptions. This EIP uses leanXMSS, a variant of XMSS designed for Ethereum consensus, with small public keys, and with signatures that are efficient to prove in a STARK. XMSS is stateful,
 
 
 === EIP-8013 ===
