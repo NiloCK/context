@@ -3573,16 +3573,16 @@ CREATED: 2026-06-11
 REQUIRES: 3, 6, 0, 7, ,,  , 6, 7, 8, 0, ,,  , 7, 7, 0, 2, ,,  , 7, 9, 2, 8, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8
 
 SUMMARY:
-This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The new code is visible to later code execution.
+This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The change takes effect at the end of the transaction or, for an account under construction, when its creation completes. Only an account's
 
 SPECIFICATION:
-### Parameters The opcode is defined as follows: | Parameter | Value | | ------------------------ | ----- | | `SETCODEFROM_OPCODE` | `0xA7` | ### `SETCODEFROM` `SETCODEFROM(source)` takes one stack item. The low 160 bits of the stack item are interpreted as `source`. Before execution: ```text [..., source] ``` After
+### Parameters | Parameter | Value | | ------------------------ | ----- | | `SETCODEFROM_OPCODE` | `0xA7` | ### `SETCODEFROM` `SETCODEFROM(source)` pops one stack item, whose low 160 bits are interpreted as the address `source`, and pushes `success`, which is `1` or `0` as specified below. The current account is
 
 MOTIVATION:
-This EIP has two primary use cases. First, it improves code reuse and deployment economics. Deploying many contracts with identical runtime code is expensive, especially when contract deployment is repriced more closely to state growth, for example under [EIP-8037](./eip-8037.md). Initcode can initialize per-instance storage and then adopt shared deployed
+This EIP has three use cases. First, code reuse. Deploying many contracts with identical runtime code is expensive, especially when contract deployment is priced closer to state growth, for example under [EIP-8037](./eip-8037.md). Initcode can initialize per-instance storage and then adopt shared code that was deployed in an earlier transaction,
 
 RATIONALE:
-Using an address rather than a raw code hash avoids depending on client-local code database contents, which may differ across nodes. A newly synced node may have a smaller local code database than a long-running node because it may not keep historical or unreferenced bytecode entries. For this reason,
+`SETCODEFROM` takes an address rather than a raw code hash because client-local code databases may differ across nodes: a newly synced node may not keep historical or unreferenced bytecode entries. Copying the code hash from a live source account means that current consensus state confirms the adopted code hash.
 
 
 === EIP-7685 ===

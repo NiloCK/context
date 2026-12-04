@@ -3684,7 +3684,7 @@ SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Core binding interface (mandatory) ```solidity interface ITaskToken /* standalone extension interface; see Compliance */
 
 MOTIVATION:
-Define a trade `T` over the holdings of two parties: `T(S_A, S_B) = (S'_A, S'_B)`. Classical markets — asset for cash, asset for asset — instantiate this directly. Token-bound executable artifacts (a companion proposal, Token-Bound Executable Skills) extended it to the AI supply side: a producer wraps supplied value
+Define a trade `T` over the holdings of two parties: `T(S_A, S_B) = (S'_A, S'_B)`. Classical markets — asset for cash, asset for asset — instantiate this directly. Token-bound executable artifacts (ERC-8338, Token-Bound Executable Skills) extended it to the AI supply side: a producer wraps supplied value `v` into
 
 RATIONALE:
 **A tender interface with two hashes alone would be metadata; the normative TaskRoot is what makes this a binding standard.** The chain holds commitments and money; the object graph defines exactly what was demanded, byte for byte — including, when the publisher commits one, the criteria by which the
