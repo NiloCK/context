@@ -8252,7 +8252,7 @@ MOTIVATION:
 Tools that need to make sense of raw storage slots, such as block explorers, debuggers, wallets that show users the outcome of a transaction before they sign, and other similar projects, currently have no common and trusted layout description format and have to rely on their own custom storage layout interpretation. Solidity's `storageLayout` JSON output often serves as a de facto standard, but it has some structural problems making it unfit to be used in scenarios where a finalized ERC-level standard would be required: 1. **It is Solidity specific.** For example, type identifiers such as `t_uint256` are Solidity-internal
 
 RATIONALE:
-### Transient storage is out of scope While any change persisted in the contract's storage may be extremely consequential for the user, the transient storage is cleared after the transaction completes and bears no effect on the transaction outcome. There is no use-case that would require knowledge of the transient storage variable layout in the same way as the persistent one.
+### Transient storage is out of scope While any change persisted in the contract's storage may be extremely consequential for the user, the transient storage is cleared after the transaction completes and bears no effect on the transaction outcome. There is no use-case that would require knowledge of the transient storage variable layout in the same way as the persistent one. ### Compiler-assigned slots carry no derivation record For sequential, compiler-assigned slots, including slots shifted by Solidity's native `layout at` base-slot syntax, the compiler emits the final, absolute slot directly, and no separate re-derivation is meaningful. ### JSON
 
 
 === EIP-8 ===
