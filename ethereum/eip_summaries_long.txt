@@ -3573,7 +3573,7 @@ CREATED: 2026-06-11
 REQUIRES: 3, 6, 0, 7, ,,  , 6, 7, 8, 0, ,,  , 7, 7, 0, 2, ,,  , 7, 9, 2, 8, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8
 
 SUMMARY:
-This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The change takes effect at the end of the transaction or, for an account under construction, when its creation completes. Only an account's own code can execute the instruction for it: the regular code it holds, the code it is delegated to, or its initcode while it is being created. Other code that it runs through `DELEGATECALL` or `CALLCODE` cannot.
+This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The change takes effect at the end of the transaction or, for an account under construction, when its creation completes. `SETCODEFROM` is prohibited in frames entered by `DELEGATECALL` or `CALLCODE`.
 
 SPECIFICATION:
 ### Parameters | Parameter | Value | | ------------------------ | ----- | | `SETCODEFROM_OPCODE` | `0xA7` | ### `SETCODEFROM` `SETCODEFROM(source)` pops one stack item, whose low 160 bits are interpreted as the address `source`, and pushes `success`, which is `1` or `0` as specified below. The current account is the account whose address `ADDRESS` returns and whose storage `SSTORE` writes, also when the executing code was loaded from another account, for example through an [EIP-7702](./eip-7702.md) delegation. `SETCODEFROM` never changes the code hash of any other account. A source account is valid if all of the following are true:

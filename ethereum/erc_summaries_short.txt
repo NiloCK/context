@@ -4774,7 +4774,7 @@ SPECIFICATION:
 The substantive content of this EIP is a framework in two parts: a closed taxonomy of six regulatory actions (defined in the Regulatory Action
 
 MOTIVATION:
-### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards expose legally distinct enforcement actions through a single, overloaded control mechanism. [ERC-3643](./eip-3643.md) exposes
+### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards route legally distinct enforcement movements through one privileged transfer function. [ERC-3643](./eip-3643.md) gives a
 
 RATIONALE:
 ### The Five-Principle Structure The five-principle organization reflects how regulatory requirements functionally cluster: 1. Who participates (Traceability). 2. What is protected (Privacy). 3. How
@@ -10561,7 +10561,7 @@ This ERC defines a compact binary format for representing a *chain-specific addr
 === ERC-8330 ===
 TITLE: Subject-Linked NAV Snapshot Oracle
 TYPE: Standards Track ERC
-STATUS: Last Call
+STATUS: Final
 CREATED: 2026-07-05
 REQUIRES: 165
 

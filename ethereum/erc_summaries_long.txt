@@ -4768,13 +4768,13 @@ CREATED: 2026-07-03
 REQUIRES: 
 
 SUMMARY:
-This EIP defines the Regulatory Compliance Protocol (RCP), a shared definitional layer that assigns explicit legal effect to regulatory enforcement actions on tokenized assets, expressed as a controlled vocabulary. It defines a closed set of six regulatory actions (FREEZE, SEIZE, CONFISCATE, LIQUIDATE, RESTRICT, RECOVER), each with explicit legal semantics of reversibility and ownership effect, and organizes 31 compliance requirements, compiled from the published guidance of 15 financial regulatory authorities, under five principles that together map the regulatory surface a tokenized asset must address. The need for such a layer is observable today: deployed security token standards expose legally
+This EIP defines the Regulatory Compliance Protocol (RCP), a shared definitional layer that assigns explicit legal effect to regulatory enforcement actions on tokenized assets, expressed as a controlled vocabulary. It defines a closed set of six regulatory actions (FREEZE, SEIZE, CONFISCATE, LIQUIDATE, RESTRICT, RECOVER), each with explicit legal semantics of reversibility and ownership effect, and organizes 31 compliance requirements, compiled from the published guidance of 15 financial regulatory authorities, under five principles that together map the regulatory surface a tokenized asset must address. The need for such a layer is observable today: deployed security token standards route legally
 
 SPECIFICATION:
 The substantive content of this EIP is a framework in two parts: a closed taxonomy of six regulatory actions (defined in the Regulatory Action Taxonomy below), each with explicit legal semantics of reversibility and ownership effect, which is the normative anchor; together with 31 compliance requirements, compiled from published regulatory guidance and organized under five principles, which is the descriptive reference base. The taxonomy carries the conformance meaning; the requirements record what the cited authorities have stated. RCP defines no on-chain interface; concrete interfaces are left to the standards that implement these actions. The normative requirements of this
 
 MOTIVATION:
-### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards expose legally distinct enforcement actions through a single, overloaded control mechanism. [ERC-3643](./eip-3643.md) exposes an operator-driven forced transfer for any privileged movement of tokens, and earlier security token standards similarly route all privileged movement through a single `controllerTransfer` function. A regulator-mandated freeze (temporary, reversible, ownership unchanged) and a court-ordered confiscation (permanent, irreversible, ownership transferred) are, at the contract level, the same call; an on-chain observer (an auditor reconstructing events, an indexer, a counterparty assessing an asset's standing) cannot determine from the call itself whether an action is reversible.
+### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards route legally distinct enforcement movements through one privileged transfer function. [ERC-3643](./eip-3643.md) gives a partial freeze, an address freeze, and the replacement of a lost wallet their own functions and events, so a freeze and its lifting are visible as such; but a seizure into custody, a confiscation, a liquidation, and a return after theft or error all reach the chain as the same operator-driven forced transfer, and earlier security token standards similarly route all privileged movement through a single `controllerTransfer` function. A seizure into custody pending adjudication
 
 RATIONALE:
 ### The Five-Principle Structure The five-principle organization reflects how regulatory requirements functionally cluster: 1. Who participates (Traceability). 2. What is protected (Privacy). 3. How authorities intervene (Enforceability). 4. When finality occurs (Finality). 5. What properties must be preserved in tokenized assets (Tokenizability). This structure describes existing regulatory organization rather than prescribing new categories. ### Regulatory Action Differentiation A key insight from regulatory analysis is that enforcement actions are not interchangeable. The legal distinction between asset freeze (temporary, reversible) and confiscation (permanent, ownership transfer) requires different on-chain mechanisms. Current standards providing only general transfer functions cannot adequately support regulatory
@@ -10561,7 +10561,7 @@ This ERC defines a compact binary format for representing a *chain-specific addr
 === ERC-8330 ===
 TITLE: Subject-Linked NAV Snapshot Oracle
 TYPE: Standards Track ERC
-STATUS: Last Call
+STATUS: Final
 CREATED: 2026-07-05
 REQUIRES: 165
 

@@ -4774,7 +4774,7 @@ SPECIFICATION:
 The substantive content of this EIP is a framework in two parts: a closed taxonomy of six regulatory actions (defined in the Regulatory Action Taxonomy below), each with explicit legal semantics of reversibility and ownership effect, which is the normative anchor; together with 31 compliance requirements, compiled from published
 
 MOTIVATION:
-### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards expose legally distinct enforcement actions through a single, overloaded control mechanism. [ERC-3643](./eip-3643.md) exposes an operator-driven forced transfer for any privileged movement of tokens, and earlier security token standards similarly route all privileged movement through a single `controllerTransfer` function.
+### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards route legally distinct enforcement movements through one privileged transfer function. [ERC-3643](./eip-3643.md) gives a partial freeze, an address freeze, and the replacement of a lost wallet their own functions and events, so a freeze and its lifting are visible
 
 RATIONALE:
 ### The Five-Principle Structure The five-principle organization reflects how regulatory requirements functionally cluster: 1. Who participates (Traceability). 2. What is protected (Privacy). 3. How authorities intervene (Enforceability). 4. When finality occurs (Finality). 5. What properties must be preserved in tokenized assets (Tokenizability). This structure describes existing regulatory organization rather
@@ -10561,7 +10561,7 @@ This ERC defines a compact binary format for representing a *chain-specific addr
 === ERC-8330 ===
 TITLE: Subject-Linked NAV Snapshot Oracle
 TYPE: Standards Track ERC
-STATUS: Last Call
+STATUS: Final
 CREATED: 2026-07-05
 REQUIRES: 165
 

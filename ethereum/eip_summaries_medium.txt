@@ -3573,7 +3573,7 @@ CREATED: 2026-06-11
 REQUIRES: 3, 6, 0, 7, ,,  , 6, 7, 8, 0, ,,  , 7, 7, 0, 2, ,,  , 7, 9, 2, 8, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8
 
 SUMMARY:
-This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The change takes effect at the end of the transaction or, for an account under construction, when its creation completes. Only an account's
+This EIP introduces `SETCODEFROM`, an EVM instruction that sets the current account's code hash to the code hash of a source account with existing deployed code. The change takes effect at the end of the transaction or, for an account under construction, when its creation completes. `SETCODEFROM` is prohibited
 
 SPECIFICATION:
 ### Parameters | Parameter | Value | | ------------------------ | ----- | | `SETCODEFROM_OPCODE` | `0xA7` | ### `SETCODEFROM` `SETCODEFROM(source)` pops one stack item, whose low 160 bits are interpreted as the address `source`, and pushes `success`, which is `1` or `0` as specified below. The current account is
