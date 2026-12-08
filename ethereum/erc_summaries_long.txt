@@ -1514,6 +1514,26 @@ RATIONALE:
 the key technical decisions in this proposal are: **Improved Approve Mechanism** - **Current vs. Proposed**: In the existing ERC-721 system, an externally-owned account (EOA) directly interacts with nft contracts to `approve`. The new `nftApprove`, `nftSetApprovalForOneAll`, `nftSetApprovalForAllAll`, `nftGetApproved`, `nftIsApprovedForOneAll`, `nftIsApprovedForAllAll`functions in this proposed enable more precise control over nft usage within a wallet contract, a significant improvement over the traditional method. - **Enhanced Security**: This mechanism mitigates risks like nft over-approval by shifting approval control to the user's smart contract wallet. - **Programmability**: Users gain the ability to set advanced approval strategies, such as conditional or time-limited approvals, the
 
 
+=== ERC-8507 ===
+TITLE: Agent Allowlist Framework
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-20
+REQUIRES: 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines the Agent Allowlist Framework (AAF), a framework in which one or more parties state, within a declared activity, which agents and other objects they admit and which they refuse, on which grounds, and with what effect. It defines allowlists and denylists together: both are lists of one kind that differ only in polarity, `ALLOW` or `DENY`. AAF defines four objects of a list (Scope, List, Criteria, Entry), a Binding by which a consumer adopts lists for its own actions, and one standard result. A list has typed members, which may be accounts, registered agent identities,
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### 1. Terms and scope | Term | Meaning | | --- | --- | | Subject | The object a list entry or a request is about, given by a typed reference | | List | A set of subjects with a polarity, maintained by a manager | | Polarity | `ALLOW` or `DENY`. An `ALLOW` list is an allowlist, also called a
+
+MOTIVATION:
+Whether to work with an agent is decided wherever agents meet: a task board admitting bidders, a group admitting members, a service admitting callers, a runtime deciding which tools it will run. Today each of these keeps a private mapping of addresses and a private rule for filling it. Several problems repeat: 1. **Admission is decided everywhere and stated nowhere.** A counterparty cannot see which rule admitted or refused it, on what ground, or since when. Two parties that want to rely on the same list have no common way to refer to it. 2. **Identity and reputation
+
+RATIONALE:
+**A scoped relation, not a property.** Admitting or refusing an agent is something one party does for one activity. The same agent may be allowed to browse a market and not to take orders, be admitted by one group and refused by another, and qualify yesterday and need to be checked again today. All of these are consistent, because the result belongs to the relation between adopter and subject. That is why a list has no effect by being published, why the binding is the object that carries scope and action, and why the scope of a binding
+
+
 === ERC-7795 ===
 TITLE: Wallet Call Token Capabilities
 TYPE: Standards Track ERC

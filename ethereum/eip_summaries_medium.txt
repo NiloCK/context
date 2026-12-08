@@ -6185,7 +6185,7 @@ MOTIVATION:
 A practical quantum break of secp256k1 could expose unmigrated accounts. Specifying a response in advance lets clients and wallets implement, test and audit it before an emergency, reducing coordination under time pressure. Whether to activate this response, when to do so, or whether to choose another course remains a
 
 RATIONALE:
-The freeze covers EIP-8141 signers because wallets and sponsors can authorize actions from `SIGPARAM` independently of the transaction sender. Starting from the seed supports all BIP-39 word lists and passphrases with one circuit. The journal binds the request. Authorizing a new request under the same seed requires a fresh
+The freeze covers EIP-8141 `SECP256K1_VERIFIER` proof frames because wallets and sponsors can authorize actions through `HASCLAIM` independently of the transaction sender. Starting from the seed supports all BIP-39 word lists and passphrases with one circuit. The journal binds the request. Authorizing a new request under the same seed requires
 
 
 === EIP-8024 ===

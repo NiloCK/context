@@ -1514,6 +1514,26 @@ RATIONALE:
 the key technical decisions in this proposal are: **Improved Approve Mechanism** - **Current vs. Proposed**: In the existing ERC-721 system, an externally-owned account (EOA) directly interacts with nft contracts to `approve`. The new `nftApprove`, `nftSetApprovalForOneAll`, `nftSetApprovalForAllAll`, `nftGetApproved`, `nftIsApprovedForOneAll`, `nftIsApprovedForAllAll`functions in this proposed enable more precise control over nft usage
 
 
+=== ERC-8507 ===
+TITLE: Agent Allowlist Framework
+TYPE: Standards Track ERC
+STATUS: Draft
+CREATED: 2026-11-20
+REQUIRES: 1, 6, 5, ,,  , 7, 2, 1
+
+SUMMARY:
+This proposal defines the Agent Allowlist Framework (AAF), a framework in which one or more parties state, within a declared activity, which agents and other objects they admit and which they refuse, on which grounds, and with what effect. It defines allowlists and denylists together: both are lists of
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### 1. Terms and scope | Term | Meaning | | --- | --- |
+
+MOTIVATION:
+Whether to work with an agent is decided wherever agents meet: a task board admitting bidders, a group admitting members, a service admitting callers, a runtime deciding which tools it will run. Today each of these keeps a private mapping of addresses and a private rule for filling it.
+
+RATIONALE:
+**A scoped relation, not a property.** Admitting or refusing an agent is something one party does for one activity. The same agent may be allowed to browse a market and not to take orders, be admitted by one group and refused by another, and qualify yesterday and need to
+
+
 === ERC-7795 ===
 TITLE: Wallet Call Token Capabilities
 TYPE: Standards Track ERC
