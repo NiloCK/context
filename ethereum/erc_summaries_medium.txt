@@ -2424,7 +2424,7 @@ TITLE: Agent Collective Decision Framework
 TYPE: Standards Track ERC
 STATUS: Review
 CREATED: 2026-10-04
-REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 6, 3, 7, 2
+REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
 
 SUMMARY:
 This ERC defines a framework through which qualified participants — autonomous agents, humans or contracts — form **collective decisions** with a defined effect, within explicit authorization, under verifiable and composable rules. It specifies: 1. a **Decision Policy**: an immutable, content-addressed rule template that fixes who may vote, how ballots
@@ -5447,7 +5447,7 @@ TITLE: Generative Engine Optimization Framework
 TYPE: Standards Track ERC
 STATUS: Draft
 CREATED: 2026-11-14
-REQUIRES: 1, 6, 5, ,,  , 6, 3, 7, 2
+REQUIRES: 165
 
 SUMMARY:
 This proposal defines the Generative Engine Optimization Framework (GEOF): a descriptive framework for recording how generative engines (answer engines, AI search surfaces, agent runtimes with discovery layers) represent an object, how that representation is measured, and how independent parties exchange and verify the resulting measurements. GEOF defines eight content-addressed

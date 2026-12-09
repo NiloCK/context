@@ -7875,7 +7875,7 @@ TITLE: Account Code Restricted ecRecover
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-02-09
-REQUIRES: 3, 6, 0, 7, ,,  , 7, 7, 0, 2, ,,  , 8, 0, 3, 8
+REQUIRES: 1, 1, 5, 3, ,,  , 3, 6, 0, 7, ,,  , 7, 7, 0, 2, ,,  , 8, 0, 3, 8
 
 SUMMARY:
 This EIP modifies the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` to apply the [EIP-3607](./eip-3607.md) account-code restriction, except for delegation indicators specified by [EIP-7702](./eip-7702.md). After performing
@@ -11332,7 +11332,7 @@ MOTIVATION:
 Most of the values a contract computes with fit in 64 bits. On the 64-bit machines that run the EVM a 256-bit addition is
 
 RATIONALE:
-### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count executed RISC-V instructions exactly, on five kernels, each exercising a different part of
+### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that five small programs execute, each working a different part
 
 
 === EIP-4573 ===

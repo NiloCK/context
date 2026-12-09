@@ -7875,13 +7875,13 @@ TITLE: Account Code Restricted ecRecover
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-02-09
-REQUIRES: 3, 6, 0, 7, ,,  , 7, 7, 0, 2, ,,  , 8, 0, 3, 8
+REQUIRES: 1, 1, 5, 3, ,,  , 3, 6, 0, 7, ,,  , 7, 7, 0, 2, ,,  , 8, 0, 3, 8
 
 SUMMARY:
 This EIP modifies the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` to apply the [EIP-3607](./eip-3607.md) account-code restriction, except for delegation indicators specified by [EIP-7702](./eip-7702.md). After performing ECDSA public key recovery, the precompile returns the recovered address only if its current raw account code is empty, or exactly an EIP-7702 delegation indicator.
 
 SPECIFICATION:
-### Modified `ecRecover` Behavior Starting at the activation of this EIP, the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` must perform the following steps. Recovery failure and a rejected code check both return empty output with `success = 1`. 1. Consume `3000` gas. If the gas is insufficient, halt for out
+### Modified `ecRecover` Behavior Starting at the activation of this EIP, the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` must perform the following steps. Recovery failure and a rejected code check without a vouch both return empty output with `success = 1`. 1. Consume `3000` gas. If the gas is insufficient,
 
 MOTIVATION:
 EOAs can use [EIP-7702](./eip-7702.md) as a bridge to post-quantum authorization. After migration, the account has regular deployed code instead of an EIP-7702 delegation indicator `0xef0100 || delegate_address`, so [EIP-3607](./eip-3607.md) disables protocol-level ECDSA transaction origination. However, `ecRecover` ignores account state. A quantum-capable attacker deriving the old ECDSA private key could
@@ -11332,7 +11332,7 @@ MOTIVATION:
 Most of the values a contract computes with fit in 64 bits. On the 64-bit machines that run the EVM a 256-bit addition is four limbs and three carries, a multiplication ten partial products, a comparison up to four; the same work on a 64-bit value is one instruction.
 
 RATIONALE:
-### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count executed RISC-V instructions exactly, on five kernels, each exercising a different part of the machine: *mul chain*, the multiplier on a dependent chain; *call tree*, calls and returns, seven of each per iteration; *xorshift*, the shifter and the
+### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that five small programs execute, each working a different part of the machine: *mul chain*, multiplication; *call tree*, calls and returns; *xorshift*, shifts and logic; *euclid*, division; *store and sum*, memory. The arithmetic and comparison
 
 
 === EIP-4573 ===
