@@ -4474,16 +4474,16 @@ CREATED: 2025-01-06
 REQUIRES: 
 
 SUMMARY:
-This ERC defines standard formats for parameterized string keys used in EVM key-value storage. It supports two encodings: a slash/colon form for a single parameter (`<key-label>/<key-parameter>` or `<key-label>:<key-parameter>`) and a bracket form for one or more parameters (`<key-label>[<key-parameter-1>][<key-parameter-2>]...`).
+This ERC defines one format for parameterized string keys used in EVM key-value storage. A parameterized key is a key label followed by one or more parameters, each in square brackets, such as `registration[1]` or `account[0x00010000010100][0]`.
 
 SPECIFICATION:
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Key Format String keys used in EVM key-value storage MAY include parameters to represent
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Key Format A key that follows this ERC is a key label alone, or
 
 MOTIVATION:
-Many EVM-based smart contracts use key-value storage to store metadata where string keys may need to represent multiple instances or variations of the same metadata type. Without a standardized format for parameterized keys, different implementations use inconsistent formats, leading to interoperability issues and parsing difficulties.
+Many EVM smart contracts keep metadata in key-value storage, where one string key often needs several instances or variations, such as a first and a second registration. Without a standard format, implementations write these keys in different ways, and clients cannot parse them reliably.
 
 RATIONALE:
-The slash (`/`) and colon (`:`) separators were chosen for the single-parameter form because: - They provide clear, unambiguous separators that are easy to parse programmatically. - Using whichever comes first ensures one parse rule; both may appear in the parameter. - They are visually concise and user-friendly for
+Keys are compared as exact strings, so a writer and a reader must build a key in exactly the same way to reach the same value. A single format gives each key one spelling and one parse rule. Brackets mark where each parameter starts and ends, so a key
 
 
 === ERC-1633 ===
@@ -6509,7 +6509,7 @@ By replacing the existing V, R, S signature validation scheme and introducing su
 === ERC-8127 ===
 TITLE: Human Readable Token Identifiers
 TYPE: Standards Track ERC
-STATUS: Draft
+STATUS: Withdrawn
 CREATED: 2026-01-14
 REQUIRES: 7930
 
@@ -10283,7 +10283,7 @@ TITLE: Onchain Metadata for Token Registries
 TYPE: Standards Track ERC
 STATUS: Draft
 CREATED: 2025-09-30
-REQUIRES: 1, 6, 5, ,,  , 7, 9, 3, 0, ,,  , 8, 1, 1, 9
+REQUIRES: 1, 6, 5, ,,  , 7, 9, 3, 0
 
 SUMMARY:
 This ERC defines an onchain metadata standard for multi-token and NFT registries including [ERC-721](./eip-721.md), [ERC-1155](./eip-1155.md), and [ERC-6909](./eip-6909.md). The standard provides a key-value store allowing for arbitrary bytes to be stored onchain.
@@ -12228,7 +12228,7 @@ This standard complements [ERC-4907](./eip-4907.md) to support multi-user featur
 === ERC-8143 ===
 TITLE: Smart Credential Resolution Interface
 TYPE: Standards Track ERC
-STATUS: Draft
+STATUS: Withdrawn
 CREATED: 2025-12-15
 REQUIRES: 1, 6, 5, ,,  , 3, 6, 6, 8
 
@@ -12948,7 +12948,7 @@ RATIONALE:
 === ERC-8122 ===
 TITLE: Minimal Agent Registry
 TYPE: Standards Track ERC
-STATUS: Draft
+STATUS: Withdrawn
 CREATED: 2025-12-17
 REQUIRES: 6, 9, 0, 9, ,,  , 7, 9, 3, 0, ,,  , 8, 0, 4, 8, ,,  , 8, 0, 4, 9, ,,  , 8, 1, 2, 7
 
