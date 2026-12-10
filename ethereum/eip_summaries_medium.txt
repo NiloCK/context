@@ -1457,7 +1457,7 @@ CREATED: 2026-11-02
 REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
 
 SUMMARY:
-This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 64 bytes of post-quantum (PQ) material for that validator. The consensus layer records the registered material. How it validates requests and records that material is specified
+This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 68 bytes of post-quantum (PQ) material for that validator. The consensus layer records the registered material. How it validates requests and records that material is specified
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants #### Execution layer ##### Shared The validator and builder contracts both use the
@@ -1466,7 +1466,7 @@ MOTIVATION:
 The BLS signatures used by Ethereum consensus are not secure against a sufficiently capable quantum computer. Once such an adversary is credible, a BLS signature no longer proves that a message came from the validator's owner. That includes any message that would announce a new post-quantum key. A migration
 
 RATIONALE:
-### The registered key is checked, and the rest stays open The contract checks a leanXMSS proof of possession of the public key in the first 32 bytes. It does not specify how a later fork uses that key, or what a validator's other 32 bytes mean. The 64
+### The registered key is checked, and the rest stays open The contract checks a leanXMSS proof of possession of the public key in the first 36 bytes. It does not specify how a later fork uses that key, or what a validator's other 32 bytes mean. The 68
 
 
 === EIP-8390 ===
@@ -8240,13 +8240,13 @@ TITLE: Contract Storage Layout Descriptor Format
 TYPE: Standards Track Interface
 STATUS: Draft
 CREATED: 2026-06-25
-REQUIRES: 7, 2, 0, 1, ,,  , 7, 7, 3, 0, ,,  , 8, 0, 4, 2
+REQUIRES: 1, 9, 6, 7, ,,  , 7, 2, 0, 1, ,,  , 7, 7, 3, 0, ,,  , 8, 0, 4, 2
 
 SUMMARY:
 Definition of a JSON format for describing the "storage layout" of an EVM contract. The storage layout represents the mapping from the smart contracts' state variables as defined in the source code to their EVM-level storage locations. The format is extensible and is therefore not tied to any single
 
 SPECIFICATION:
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### File structure A storage layout file is a JSON object with the following top-level
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Example files The JSON Schema of a layout file is [`storage-layout.schema.json`](../assets/eip-8317/storage-layout.schema.json). The following examples
 
 MOTIVATION:
 Tools that need to make sense of raw storage slots, such as block explorers, debuggers, wallets that show users the outcome of a transaction before they sign, and other similar projects, currently have no common and trusted layout description format and have to rely on their own custom storage

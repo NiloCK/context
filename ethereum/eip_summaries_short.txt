@@ -1457,7 +1457,7 @@ CREATED: 2026-11-02
 REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
 
 SUMMARY:
-This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 64
+This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 68
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
@@ -8240,7 +8240,7 @@ TITLE: Contract Storage Layout Descriptor Format
 TYPE: Standards Track Interface
 STATUS: Draft
 CREATED: 2026-06-25
-REQUIRES: 7, 2, 0, 1, ,,  , 7, 7, 3, 0, ,,  , 8, 0, 4, 2
+REQUIRES: 1, 9, 6, 7, ,,  , 7, 2, 0, 1, ,,  , 7, 7, 3, 0, ,,  , 8, 0, 4, 2
 
 SUMMARY:
 Definition of a JSON format for describing the "storage layout" of an EVM contract. The storage layout represents the mapping from the smart contracts'
