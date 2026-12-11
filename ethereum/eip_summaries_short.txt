@@ -200,7 +200,7 @@ TITLE: Code-Controlled EOA Delegation
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2024-12-27
-REQUIRES: 7702
+REQUIRES: 7, 7, 0, 2, ,,  , 8, 0, 3, 8
 
 SUMMARY:
 This EIP extends [EIP-7702](./eip-7702.md) with an ECDSA-disabled delegation prefix `0xef0101` and a self-only EVM instruction `SETSELFDELEGATE`. EIP-7702 bootstraps delegation by writing `0xef0100 || delegate_address`
@@ -795,7 +795,7 @@ CREATED: 2025-10-15
 REQUIRES: 7932
 
 SUMMARY:
-This proposal adds precompiled contracts that perform signature verifications using the NIST module-lattice signature scheme. Two instantiations are supported: * **ML-DSA** — NIST-compliant version
+This proposal adds precompiled contracts that perform signature verifications using ML-DSA, the NIST module-lattice signature scheme specified in FIPS-204. Two parameter sets are supported:
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
@@ -1457,7 +1457,7 @@ CREATED: 2026-11-02
 REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
 
 SUMMARY:
-This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 68
+This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 72
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
@@ -5147,7 +5147,7 @@ TITLE: Frame Transaction
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-01-29
-REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 9, 7, 6, ,,  , 8, 0, 3, 7
+REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 7, 6, ,,  , 8, 0, 3, 7
 
 SUMMARY:
 Adds a new transaction whose validity and gas payment can be defined abstractly. This is achieved by decomposing the transaction into a sequence of
@@ -8723,21 +8723,21 @@ Here are two charts, taken from a full sync using Geth. The execution time was m
 === EIP-8182 ===
 TITLE: Private ETH and ERC-20 Transfers
 TYPE: Standards Track Core
-STATUS: Review
+STATUS: Draft
 CREATED: 2026-03-03
-REQUIRES: 20
+REQUIRES: 2, 0, ,,  , 8, 0, 3, 7, ,,  , 8, 1, 4, 1, ,,  , 8, 2, 5, 0, ,,  , 8, 2, 7, 2, ,,  , 8, 2, 8, 8
 
 SUMMARY:
-This EIP introduces private ETH and [ERC-20](./eip-20.md) transfers via a shielded-pool system contract. The pool does not mandate a single spend-authorization method: each user
+This EIP defines one canonical shielded pool for private ETH and [ERC-20](./eip-20.md) transfers, installed as a system contract and changed only by hard fork.
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
 
 MOTIVATION:
-Sending assets publicly on Ethereum is straightforward. A user chooses ETH or a token, specifies a recipient using an Ethereum address or ENS name,
+On Ethereum today, public transfers inherit base-layer guarantees, while private transfers are an application-level special case with extra trust assumptions. In real finance, the
 
 RATIONALE:
-### System Contract, Fork-Managed Pool Circuit, and No Admin Pause The pool is a protocol-managed account at a fixed address because its security depends
+### Keccak-256 Throughout Following the Ethereum Foundation's PQAI #1 direction, modern binary-field and GKR-based STARK provers handle Keccak-256 efficiently enough that security margin and
 
 
 === EIP-7907 ===
