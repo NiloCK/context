@@ -2969,6 +2969,26 @@ RATIONALE:
 The following script predicts a ~0.1 second delay to block time by June 2022 and a ~0.5 second delay by July 2022. This gives
 
 
+=== EIP-8394 ===
+TITLE: Post-quantum-ready deposit contract
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-08-23
+REQUIRES: 1, 5, 5, 9, ,,  , 6, 1, 1, 0, ,,  , 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 9, 9, 7, ,,  , 8, 4, 8, 3
+
+SUMMARY:
+This EIP adds a fixed-size post-quantum validator deposit predeploy contract and a corresponding [EIP-7685](./eip-7685.md) request type. An initial deposit carries a 36-byte lean eXtended
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
+
+MOTIVATION:
+The legacy deposit contract fixes public keys to 48 bytes and signatures to 96 bytes, and maintains a Merkle tree left over from pre-[EIP-6110](./eip-6110.md)
+
+RATIONALE:
+### Fixed 113-byte records and on-chain verification Reusing the 72-byte material layout and `leanXMSS:n18:h32:w4v72T147` verifier from [EIP-8483](./eip-8483.md) keeps records at four storage slots, avoids
+
+
 === EIP-2539 ===
 TITLE: BLS12-377 curve operations
 TYPE: Standards Track Core
@@ -4021,13 +4041,13 @@ SUMMARY:
 The Ethereum Virtual Machine (EVM) provides no instructions for calls and returns within a contract, and no validation of deployed code: compilers synthesize calls
 
 SPECIFICATION:
-Several EIPs, past and current, specify new EVM opcodes and semantics for static control flow: subroutines and static jumps, container-format functions, call and return
+This document specifies no changes to the protocol. It defines the terms that proposals for EVM control flow rely on. Tools that must know
 
 MOTIVATION:
-### Historical Context #### Babbage 1833: Jumps and Conditional Jumps In 1833 Charles Babbage began the design of the Analytical Engine: a steam-powered, mechanical,
+### Babbage 1833: Jumps and Conditional Jumps In 1833 Charles Babbage began the design of the Analytical Engine: a steam-powered, mechanical, Turing-complete computer. Programs
 
 RATIONALE:
-Static control flow has been a cornerstone of efficient computation since Babbage and Turing. The EVM's reliance on dynamic jumps is an anomaly among
+Calls and returns have been a cornerstone of computation since Turing, and validated static control flow of the virtual machines that run untrusted code.
 
 
 === EIP-7922 ===
@@ -6169,23 +6189,23 @@ RATIONALE:
 
 
 === EIP-8425 ===
-TITLE: Quantum Freeze and Account Recovery
+TITLE: secp256k1 Retirement and Account Recovery
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-09-27
-REQUIRES: 2, 9, 2, 9, ,,  , 7, 7, 0, 2, ,,  , 8, 1, 4, 1, ,,  , 8, 2, 9, 8
+REQUIRES: 2, 9, 2, 9, ,,  , 7, 7, 0, 2, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 2, 8, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8, ,,  , 8, 1, 4, 1
 
 SUMMARY:
-Before the freeze, owners can migrate to quantum-resistant wallet code at the same address through [EIP-8298](./eip-8298.md). The freeze rejects transactions carrying protocol-validated secp256k1 signatures
+Before activation, owners can keep their address and migrate to quantum-resistant wallet code through an ECDSA-disabled delegation under [EIP-7851](./eip-7851.md). Once the retirement rules take
 
 SPECIFICATION:
-### Parameters | Parameter | Value | Meaning | | --- | --- | --- | | `QUANTUM_FREEZE_TIME` | TBD | Activation timestamp (Unix
+### Parameters | Parameter | Value | Meaning | | --- | --- | --- | | `SECP256K1_RETIREMENT_TIME` | TBD | Activation timestamp (Unix
 
 MOTIVATION:
 A practical quantum break of secp256k1 could expose unmigrated accounts. Specifying a response in advance lets clients and wallets implement, test and audit it
 
 RATIONALE:
-The freeze covers EIP-8141 `SECP256K1_VERIFIER` proof frames because wallets and sponsors can authorize actions through `HASCLAIM` independently of the transaction sender. Starting from the
+The retirement rules cover EIP-8141 `SECP256K1_VERIFIER` proof frames because wallets and sponsors can authorize actions through `HASCLAIM` independently of the transaction sender. Preparing the
 
 
 === EIP-8024 ===
@@ -11332,7 +11352,7 @@ MOTIVATION:
 Most of the values a contract computes with fit in 64 bits. On the 64-bit machines that run the EVM a 256-bit addition is
 
 RATIONALE:
-### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that five small programs execute, each working a different part
+### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that seven small programs execute, each working a different part
 
 
 === EIP-4573 ===

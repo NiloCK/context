@@ -2969,6 +2969,26 @@ RATIONALE:
 The following script predicts a ~0.1 second delay to block time by June 2022 and a ~0.5 second delay by July 2022. This gives reason to address because the effect will be seen, but not so much urgency we don't have space to work around if needed. ```python def
 
 
+=== EIP-8394 ===
+TITLE: Post-quantum-ready deposit contract
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-08-23
+REQUIRES: 1, 5, 5, 9, ,,  , 6, 1, 1, 0, ,,  , 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 9, 9, 7, ,,  , 8, 4, 8, 3
+
+SUMMARY:
+This EIP adds a fixed-size post-quantum validator deposit predeploy contract and a corresponding [EIP-7685](./eip-7685.md) request type. An initial deposit carries a 36-byte lean eXtended Merkle Signature Scheme (`leanXMSS`) public key, 36 bytes of credential metadata (intended for verifiable random function (VRF) data, as in [EIP-8483](./eip-8483.md)), 32-byte withdrawal credentials, a
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants | Name | Value | Comment | | --- | --- | ---
+
+MOTIVATION:
+The legacy deposit contract fixes public keys to 48 bytes and signatures to 96 bytes, and maintains a Merkle tree left over from pre-[EIP-6110](./eip-6110.md) deposit polling. Post-quantum validators use 36-byte `leanXMSS` public keys, 36 bytes of VRF data ([EIP-8483](./eip-8483.md)), and 1894-byte `leanXMSS` proofs of possession. Verifying the proof of
+
+RATIONALE:
+### Fixed 113-byte records and on-chain verification Reusing the 72-byte material layout and `leanXMSS:n18:h32:w4v72T147` verifier from [EIP-8483](./eip-8483.md) keeps records at four storage slots, avoids shipping 1894-byte proofs across the Engine API or beacon blocks, and drains a full 64-record block in under 700,000 gas (~7 KiB output). If a
+
+
 === EIP-2539 ===
 TITLE: BLS12-377 curve operations
 TYPE: Standards Track Core
@@ -4021,13 +4041,13 @@ SUMMARY:
 The Ethereum Virtual Machine (EVM) provides no instructions for calls and returns within a contract, and no validation of deployed code: compilers synthesize calls with dynamic jumps. In this the EVM is an anomaly — the JVM, the CLR, Wasm, and nearly every blockchain VM require validated static control
 
 SPECIFICATION:
-Several EIPs, past and current, specify new EVM opcodes and semantics for static control flow: subroutines and static jumps, container-format functions, call and return opcodes, and static relative jumps and calls. They are all implemented with the standard Turing return stack architecture, and are for the most part compatible
+This document specifies no changes to the protocol. It defines the terms that proposals for EVM control flow rely on. Tools that must know what code does have to follow where control can go: traverse the code, taking every jump. How much such a traversal costs — and whether
 
 MOTIVATION:
-### Historical Context #### Babbage 1833: Jumps and Conditional Jumps In 1833 Charles Babbage began the design of the Analytical Engine: a steam-powered, mechanical, Turing-complete computer. Programs were to be encoded on punched cards that controlled a system of rods, gears, and other machinery to implement arithmetic, storage (for
+### Babbage 1833: Jumps and Conditional Jumps In 1833 Charles Babbage began the design of the Analytical Engine: a steam-powered, mechanical, Turing-complete computer. Programs were to be encoded on punched cards that controlled a system of rods, gears, and other machinery to implement arithmetic, storage (for 1,000 40-digit decimal
 
 RATIONALE:
-Static control flow has been a cornerstone of efficient computation since Babbage and Turing. The EVM's reliance on dynamic jumps is an anomaly among virtual machines and a significant barrier to analysis, compilation, and scaling. Proposals to introduce explicit call/return opcodes and enforce static control flow bring the EVM
+Calls and returns have been a cornerstone of computation since Turing, and validated static control flow of the virtual machines that run untrusted code. The EVM's reliance on dynamic jumps is an anomaly among virtual machines and a significant barrier to analysis, compilation, and scaling. Proposals to introduce explicit
 
 
 === EIP-7922 ===
@@ -4660,7 +4680,7 @@ SUMMARY:
 This Meta EIP lists the EIPs formally Proposed, Considered, Declined for & Scheduled for Inclusion in the Hegotá network upgrade.
 
 SPECIFICATION:
-Definitions for `Scheduled for Inclusion`, `Considered for Inclusion`, `Declined for Inclusion` and `Proposed for Inclusion` can be found in [EIP-7723](./eip-7723.md). ### EIPs Scheduled for Inclusion * [EIP-7805](./eip-7805.md): Fork-choice enforced Inclusion Lists (FOCIL) * [EIP-8141](./eip-8141.md): Frame Transaction ### Considered for Inclusion * [EIP-3298](./eip-3298.md): Remove storage-clear refund and refund cap *
+Definitions for `Scheduled for Inclusion`, `Considered for Inclusion`, `Declined for Inclusion` and `Proposed for Inclusion` can be found in [EIP-7723](./eip-7723.md). ### EIPs Scheduled for Inclusion * [EIP-8015](./eip-8015.md): Remove `deposit` and `eth1data` fields * [EIP-8141](./eip-8141.md): Frame Transaction * [EIP-8365](./eip-8365.md): Disallow new 0x00 validators * [EIP-8483](./eip-8483.md): Post-Quantum Material Registration ### Considered
 
 RATIONALE:
 This Meta EIP provides a global view of all changes included in the network upgrade, as well as links to full specification.
@@ -6169,23 +6189,23 @@ RATIONALE:
 
 
 === EIP-8425 ===
-TITLE: Quantum Freeze and Account Recovery
+TITLE: secp256k1 Retirement and Account Recovery
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-09-27
-REQUIRES: 2, 9, 2, 9, ,,  , 7, 7, 0, 2, ,,  , 8, 1, 4, 1, ,,  , 8, 2, 9, 8
+REQUIRES: 2, 9, 2, 9, ,,  , 7, 7, 0, 2, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 2, 8, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8, ,,  , 8, 1, 4, 1
 
 SUMMARY:
-Before the freeze, owners can migrate to quantum-resistant wallet code at the same address through [EIP-8298](./eip-8298.md). The freeze rejects transactions carrying protocol-validated secp256k1 signatures and removes the `ecRecover` precompile. An owner who missed migration can install successor code at the same address with a hash-based zero-knowledge proof of the
+Before activation, owners can keep their address and migrate to quantum-resistant wallet code through an ECDSA-disabled delegation under [EIP-7851](./eip-7851.md). Once the retirement rules take effect, clients reject transactions carrying protocol-validated secp256k1 signatures and remove the `ecRecover` precompile. An owner who missed migration can use a hash-based zero-knowledge proof of
 
 SPECIFICATION:
-### Parameters | Parameter | Value | Meaning | | --- | --- | --- | | `QUANTUM_FREEZE_TIME` | TBD | Activation timestamp (Unix seconds) | | `RECOVER` | `0x07` | Recovery frame mode | | `SEED_PROOF_GAS` | 2000000 | Execution gas per proof verification attempt | The network
+### Parameters | Parameter | Value | Meaning | | --- | --- | --- | | `SECP256K1_RETIREMENT_TIME` | TBD | Activation timestamp (Unix seconds) | | `RECOVER` | `0x08` | Recovery frame mode | | `SEED_PROOF_GAS` | 2000000 | Execution gas per proof verification attempt | The network
 
 MOTIVATION:
 A practical quantum break of secp256k1 could expose unmigrated accounts. Specifying a response in advance lets clients and wallets implement, test and audit it before an emergency, reducing coordination under time pressure. Whether to activate this response, when to do so, or whether to choose another course remains a
 
 RATIONALE:
-The freeze covers EIP-8141 `SECP256K1_VERIFIER` proof frames because wallets and sponsors can authorize actions through `HASCLAIM` independently of the transaction sender. Starting from the seed supports all BIP-39 word lists and passphrases with one circuit. The journal binds the request. Authorizing a new request under the same seed requires
+The retirement rules cover EIP-8141 `SECP256K1_VERIFIER` proof frames because wallets and sponsors can authorize actions through `HASCLAIM` independently of the transaction sender. Preparing the verifier for keys derived directly from a BIP-32 seed and path lets eligible holders begin recovery at activation. If credible onchain signs of a secp256k1
 
 
 === EIP-8024 ===
@@ -11332,7 +11352,7 @@ MOTIVATION:
 Most of the values a contract computes with fit in 64 bits. On the 64-bit machines that run the EVM a 256-bit addition is four limbs and three carries, a multiplication ten partial products, a comparison up to four; the same work on a 64-bit value is one instruction.
 
 RATIONALE:
-### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that five small programs execute, each working a different part of the machine: *mul chain*, multiplication; *call tree*, calls and returns; *xorshift*, shifts and logic; *euclid*, division; *store and sum*, memory. The arithmetic and comparison
+### Are there real-time performance gains? Yes, measured. [EIP-7979's assets](../assets/eip-7979/riscv/) count the RISC-V instructions that seven small programs execute, each working a different part of the machine: *mul chain*, multiplication; *call tree*, calls and returns; *xorshift*, shifts and logic; *euclid*, division; *store and sum*, memory; *state machine*, jumps between
 
 
 === EIP-4573 ===
