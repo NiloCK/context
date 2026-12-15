@@ -1049,7 +1049,7 @@ TITLE: Disallow new 0x00 validators
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-07-18
-REQUIRES: 6, 1, 1, 0, ,,  , 7, 2, 5, 1, ,,  , 7, 7, 3, 2
+REQUIRES: 6, 1, 1, 0, ,,  , 7, 2, 5, 1
 
 SUMMARY:
 This EIP closes the inflow of the `BLS_WITHDRAWAL_PREFIX` (`0x00`) withdrawal credential type. Deposits that would create new validators with `0x00` credentials are not processed. Existing `0x00` validators are unaffected. They continue to validate, earn rewards, and accrue penalties. The `BLSToExecutionChange` operation remains available for conversion to `0x01` execution credentials.
@@ -2977,13 +2977,13 @@ CREATED: 2026-08-23
 REQUIRES: 1, 5, 5, 9, ,,  , 6, 1, 1, 0, ,,  , 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 9, 9, 7, ,,  , 8, 4, 8, 3
 
 SUMMARY:
-This EIP adds a fixed-size post-quantum validator deposit predeploy contract and a corresponding [EIP-7685](./eip-7685.md) request type. An initial deposit carries a 36-byte lean eXtended Merkle Signature Scheme (`leanXMSS`) public key, 36 bytes of credential metadata (intended for verifiable random function (VRF) data, as in [EIP-8483](./eip-8483.md)), 32-byte withdrawal credentials, a
+This EIP introduces a post-quantum validator deposit predeploy contract and a corresponding [EIP-7685](./eip-7685.md) request type. Initial deposits carry a lean eXtended Merkle Signature Scheme (`leanXMSS`) public key, credential metadata (intended for verifiable random function (VRF) data, as in [EIP-8483](./eip-8483.md)), withdrawal credentials, an amount, and a `leanXMSS` proof of possession
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants | Name | Value | Comment | | --- | --- | ---
 
 MOTIVATION:
-The legacy deposit contract fixes public keys to 48 bytes and signatures to 96 bytes, and maintains a Merkle tree left over from pre-[EIP-6110](./eip-6110.md) deposit polling. Post-quantum validators use 36-byte `leanXMSS` public keys, 36 bytes of VRF data ([EIP-8483](./eip-8483.md)), and 1894-byte `leanXMSS` proofs of possession. Verifying the proof of
+The legacy deposit contract fixes public keys to 48 bytes and signatures to 96 bytes, and maintains a Merkle tree left over from pre-[EIP-6110](./eip-6110.md) deposit polling. Post-quantum validators use `leanXMSS` public keys, VRF data ([EIP-8483](./eip-8483.md)), and much larger `leanXMSS` proofs of possession. Checking the proof of possession on-chain keeps
 
 RATIONALE:
 ### Fixed 113-byte records and on-chain verification Reusing the 72-byte material layout and `leanXMSS:n18:h32:w4v72T147` verifier from [EIP-8483](./eip-8483.md) keeps records at four storage slots, avoids shipping 1894-byte proofs across the Engine API or beacon blocks, and drains a full 64-record block in under 700,000 gas (~7 KiB output). If a

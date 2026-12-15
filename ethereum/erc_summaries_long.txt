@@ -500,7 +500,7 @@ CREATED: 2026-11-25
 REQUIRES: 2, 3, 3, 5, ,,  , 8, 5, 1, 7
 
 SUMMARY:
-This standard defines a JSON keystore that encrypts the account seed of [ERC-8517](./eip-8517.md) under a password. One keystore holds the secret from which the post-quantum material of one validator or builder is regenerated: its leanXMSS signing key and, for a validator, its verifiable random function (VRF) tree. It also holds the leanXMSS public key, in clear. The format is the one of [ERC-2335](./eip-2335.md) with a 256-bit cipher and the version `5`.
+This standard defines a JSON keystore that encrypts the account seed of [ERC-8517](./eip-8517.md) under a password. One keystore holds the secret from which the post-quantum material of one validator or builder is regenerated: its leanXMSS signing key and, for a validator, its verifiable random function (VRF) tree. It also holds the leanXMSS public key, in clear. A tree cache MAY be stored next to the keystore. The format is the one of [ERC-2335](./eip-2335.md) with a 256-bit cipher and the version `5`.
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. A keystore of this standard is a keystore of [ERC-2335](./eip-2335.md) with the changes of this section. Everything this section does not change, including the password requirements, the modules and the `description` and `uuid` fields, is as in [ERC-2335](./eip-2335.md). ### Secret The secret encrypted in the keystore is the 32-octet account seed of [ERC-8517](./eip-8517.md). The leanXMSS seed and the VRF seed are expanded from it
