@@ -5413,16 +5413,16 @@ CREATED: 2026-11-13
 REQUIRES: 
 
 SUMMARY:
-This ERC specifies how a wallet derives the secret seeds of hash-based post-quantum keys from a BIP-39 recovery phrase. Every secret is derived with HMAC-SHA512: in BIP-39's own PBKDF2, and then in HKDF. It never passes through BIP-32 or any elliptic-curve operation, so a quantum adversary who breaks every
+This ERC specifies how wallets derive hash-based post-quantum keys from a BIP-39 seed using HKDF-SHA512. Two wallets that support the same stateless key type derive the same key pair from the same seed, sub-root path and account index. This ERC defines key types for SLH-DSA. All EVM chains share
 
 SPECIFICATION:
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Conformance This ERC has a core and three optional derivations. - A wallet conforms
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Conformance A conforming wallet derives the root secret from a BIP-39 phrase, implements sub-roots,
 
 MOTIVATION:
-Hash-based signatures are the most conservative post-quantum option for Ethereum accounts. Accounts can already verify them in contracts through [ERC-1271](./eip-1271.md) and account abstraction, and [EIP-8288](./eip-8288.md) would aggregate them in the protocol. Users, however, back up their accounts with [BIP-39](https://github.com/bitcoin/bips/blob/a34f044bb8d5cd684d7a742d2f6483c14b719046/bip-0039.mediawiki) phrases, and no standard says how a phrase becomes a
+Ethereum accounts can verify hash-based signatures through [ERC-1271](./eip-1271.md) and account abstraction. [EIP-8288](./eip-8288.md) proposes aggregating them in the protocol. Yet restoring a [BIP-39](https://github.com/bitcoin/bips/blob/a34f044bb8d5cd684d7a742d2f6483c14b719046/bip-0039.mediawiki) phrase in another wallet can leave a user without the keys to those accounts. Existing wallets derive keys from the phrase's entropy, run PBKDF2 again with a
 
 RATIONALE:
-**Hash functions only.** BIP-32 mixes elliptic-curve arithmetic into derivation. A quantum adversary who holds an extended public key at any hardened level can compute that node's private key and chain code, and then every hardened child below it: hardened derivation protects against classical leaks, not quantum ones. Extended public
+**Scope of the core.** Two wallets need to agree on how to restore a stateless key they both support. Neither needs to implement every key type. The phrase alone cannot restore stateful instances or random roots, and each application defines its own use of application secrets. **Starting from the
 
 
 === ERC-1175 ===

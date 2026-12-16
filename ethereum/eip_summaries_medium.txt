@@ -360,6 +360,26 @@ RATIONALE:
 This EIP mostly achieves what a transient storage tries to do ([EIP-1087] and [EIP-1153]), but without the complexity of introducing the concept of "dirty maps", or an extra storage struct. * We don't suffer from the optimization limitation of EIP-1087. EIP-1087 requires keeping a dirty map for storage changes,
 
 
+=== EIP-8560 ===
+TITLE: Limit Attester Slashing Size
+TYPE: Informational 
+STATUS: Draft
+CREATED: 2026-12-16
+REQUIRES: 
+
+SUMMARY:
+From the Gloas upgrade, a node treats a beacon block as invalid if it contains an attester slashing in which either attestation lists more than one attesting index, and ignores such a slashing received outside a block. The state transition function and all data structures are unchanged, so the
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). This specification refers to the following definitions of the consensus specifications, as modified by later
+
+MOTIVATION:
+An attester slashing proves that validators signed two conflicting attestations. The proof consists of two indexed attestations, each with a list of validator indices and one Boneh-Lynn-Shacham (BLS) aggregate signature that is verified against the aggregate of the public keys of the listed validators. Every validator that appears in
+
+RATIONALE:
+### Limit Value With a limit of one, each attestation in an attester slashing is verified against the public key of a single validator, the one that is slashed. Forging the proof then requires the private key of that validator, so one recovered key slashes one validator. The same
+
+
 === EIP-8383 ===
 TITLE: Reduce CL Block Retention Window
 TYPE: Standards Track Networking
@@ -1457,7 +1477,7 @@ CREATED: 2026-11-02
 REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
 
 SUMMARY:
-This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 72 bytes of post-quantum (PQ) material for that validator. The consensus layer records the registered material. How it validates requests and records that material is specified
+This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 80 bytes of post-quantum (PQ) material for that validator. The consensus layer records the registered material. How it validates requests and records that material is specified
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants #### Execution layer ##### Shared The validator and builder contracts both use the
@@ -1466,7 +1486,7 @@ MOTIVATION:
 The BLS signatures used by Ethereum consensus are not secure against a sufficiently capable quantum computer. Once such an adversary is credible, a BLS signature no longer proves that a message came from the validator's owner. That includes any message that would announce a new post-quantum key. A migration
 
 RATIONALE:
-### The registered key is checked, and the rest stays open The contract checks a leanXMSS proof of possession of the public key in the first 36 bytes. It does not specify how a later fork uses that key, or what a validator's other 36 bytes mean. The 72
+### The registered key is checked, and the rest stays open The contract checks a leanXMSS proof of possession of the public key in the first 40 bytes. It does not specify how a later fork uses that key, or what a validator's other 40 bytes mean. The 80
 
 
 === EIP-8390 ===
@@ -8778,6 +8798,26 @@ On Ethereum today, public transfers inherit base-layer guarantees, while private
 
 RATIONALE:
 ### Keccak-256 Throughout Following the Ethereum Foundation's PQAI #1 direction, modern binary-field and GKR-based STARK provers handle Keccak-256 efficiently enough that security margin and two decades of cryptanalysis outweigh algebraic hash speedups. Using Keccak-256 across trees, commitments, and nullifiers eliminates prime-field range reductions, uses the native `KECCAK256` opcode for
+
+
+=== EIP-8561 ===
+TITLE: Raise Maximum Effective Balance to 8192 ETH
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-15
+REQUIRES: 7251
+
+SUMMARY:
+This EIP raises the maximum effective balance of a compounding validator from 2,048 ETH to 8,192 ETH. The increase is opt-in. A validator keeps the current maximum of 2,048 ETH unless its owner chooses a higher one.
+
+SPECIFICATION:
+### Constants | Name | Value | | - | - | | `MAX_EFFECTIVE_BALANCE_EIP8561` | `Gwei(2**13 * 10**9)` (= 8,192,000,000,000) | ### Consensus layer A compounding validator's maximum effective balance defaults to `MAX_EFFECTIVE_BALANCE_ELECTRA`, and its owner can raise it to any value up to `MAX_EFFECTIVE_BALANCE_EIP8561`. Balance above that maximum
+
+MOTIVATION:
+Many costs of the consensus layer scale with the number of validators rather than with the amount staked. [EIP-7251](./eip-7251.md) raised the maximum effective balance to 2,048 ETH, allowing the same stake to be held by fewer validators. Raising it to 8,192 ETH allows even greater consolidation.
+
+RATIONALE:
+### Opt-in For a compounding validator, the maximum effective balance is also the threshold above which its balance is swept. Raising it for every compounding validator would stop the sweep for those above 2,048 ETH. Making the increase opt-in leaves every validator that does not choose it unchanged. ###
 
 
 === EIP-7907 ===
