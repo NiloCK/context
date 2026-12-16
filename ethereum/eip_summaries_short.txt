@@ -7328,6 +7328,26 @@ RATIONALE:
 ### One Monolithic EIP This EIP could be split up into multiple EIPs, one for each of the subtypes and one for the meta-type.
 
 
+=== EIP-8558 ===
+TITLE: Post-Quantum Orbit Consensus
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-11
+REQUIRES: 7, 2, 5, 1, ,,  , 7, 7, 3, 2, ,,  , 8, 0, 6, 1, ,,  , 8, 1, 4, 8, ,,  , 8, 2, 0, 5, ,,  , 8, 4, 8, 3, ,,  , 8, 5, 3, 0
+
+SUMMARY:
+This EIP lets the consensus layer adopt post-quantum eXtended Merkle Signature Scheme (XMSS) signatures without proof aggregation. It builds on [EIP-8530](./eip-8530.md) and removes its
+
+SPECIFICATION:
+### Parameters | Name | Value | | - | - | | `CORE_SIZE` | `Uint64(6 * 2**10)` (= 6,144) | | `ORBIT_SIZE` |
+
+MOTIVATION:
+[EIP-8530](./eip-8530.md) replaces Boneh-Lynn-Shacham (BLS) signatures with XMSS signatures and relies on scalable transparent argument of knowledge (STARK) proofs to aggregate them. The proof system
+
+RATIONALE:
+### Why not wait for proof aggregation? EIP-8530 requires proposers to obtain a STARK proof covering the attestations in each block. Carrying individual signatures
+
+
 === EIP-3416 ===
 TITLE: Median Gas Premium
 TYPE: Standards Track Core
@@ -11752,20 +11772,23 @@ RATIONALE:
 
 
 === EIP-1930 ===
-TITLE: CALLs with strict gas semantic. Revert if not enough gas available.
+TITLE: Gas-Guaranteed CALL Variants
 TYPE: Standards Track Core
-STATUS: Stagnant
+STATUS: Draft
 CREATED: 2019-04-10
-REQUIRES: 
+REQUIRES: 1, 5, 0, ,,  , 8, 0, 3, 7, ,,  , 8, 1, 4, 1
 
 SUMMARY:
-The current CALL, DELEGATE_CALL, STATIC_CALL opcode do not enforce the gas being sent, they simply consider the gas value as a maximum. This pose
+This EIP adds three opcodes, `GUARANTEEDGASCALL`, `GUARANTEEDGASDELEGATECALL` and `GUARANTEEDGASSTATICCALL`. They behave exactly like `CALL`, `DELEGATECALL` and `STATICCALL`, except that the gas argument is a
 
 SPECIFICATION:
-There are 2 possibilities a) one is to add opcode variant that have a stricter gas semantic b) The other is to consider a
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
+
+MOTIVATION:
+The gas argument of the existing `CALL` family is a maximum. Since [EIP-150](./eip-150.md), a call that asks for more gas than the calling frame
 
 RATIONALE:
-Currently the gas specified as part of these opcodes is simply a maximum value. And due to the behavior of [EIP-150](./eip-150.md) it is possible
+### Why the EVM, and not a `gasleft()` check in the language The objection raised in 2019 was that the requirement can be met
 
 
 === EIP-6051 ===

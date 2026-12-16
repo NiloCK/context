@@ -7328,6 +7328,26 @@ RATIONALE:
 ### One Monolithic EIP This EIP could be split up into multiple EIPs, one for each of the subtypes and one for the meta-type. Alternatively, each of the subtypes could be a unique TransactionType. The reason we chose to go with a single EIP with subtypes is because these 4 transactions all have a *lot* in common and each separate EIP would be almost identical to the previous. We felt that in this case, splitting into multiple EIPs wasn't worth the duplication of EIP content. ### ChainID not encoded with `v` While we could save one byte in
 
 
+=== EIP-8558 ===
+TITLE: Post-Quantum Orbit Consensus
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-11
+REQUIRES: 7, 2, 5, 1, ,,  , 7, 7, 3, 2, ,,  , 8, 0, 6, 1, ,,  , 8, 1, 4, 8, ,,  , 8, 2, 0, 5, ,,  , 8, 4, 8, 3, ,,  , 8, 5, 3, 0
+
+SUMMARY:
+This EIP lets the consensus layer adopt post-quantum eXtended Merkle Signature Scheme (XMSS) signatures without proof aggregation. It builds on [EIP-8530](./eip-8530.md) and removes its attestation proofs. Instead, at most `CORE_SIZE + ORBIT_SIZE` validators attest in each epoch, and blocks carry their signatures directly. The core is made up of up to `CORE_SIZE` validators chosen by effective balance and is a slow-changing set. The orbit is made up of up to `ORBIT_SIZE` validators drawn uniformly from the remaining validators and is refreshed each epoch. Justification, finalization and fork choice count the votes of the core only. Orbit validators are
+
+SPECIFICATION:
+### Parameters | Name | Value | | - | - | | `CORE_SIZE` | `Uint64(6 * 2**10)` (= 6,144) | | `ORBIT_SIZE` | `Uint64(2 * 2**10)` (= 2,048) | | `MAX_ATTESTATIONS_PQ` | `Uint64(2**4)` (= 16) | | `MAX_ATTESTATION_SIGNATURES_PER_BLOCK` | `Uint64(2**10)` (= 1,024) | | `MAX_ATTESTER_SLASHING_SIGNATURES_PER_BLOCK` | `Uint64(2**7)` (= 128) | | `MAX_ATTESTER_SLASHINGS_PQ` | `Uint64(2**6)` (= 64) | | `MAX_EFFECTIVE_BALANCE_PQ` | `Gwei(2**13 * 10**9)` (= 8,192 ETH) | | `ATTESTATION_SUBNET_COUNT_PQ` | `1` | These values are provisional. The size of the attesting set, its split between core and orbit, the per-block signature limit and the mechanism for raising
+
+MOTIVATION:
+[EIP-8530](./eip-8530.md) replaces Boneh-Lynn-Shacham (BLS) signatures with XMSS signatures and relies on scalable transparent argument of knowledge (STARK) proofs to aggregate them. The proof system is new cryptography with demanding prover requirements, and the post-quantum migration cannot be completed until it is ready. An XMSS signature is 1,894 bytes and cannot be aggregated natively, so hundreds of thousands of validators cannot each place a signature on chain in every epoch. This EIP removes the dependency on proof aggregation by instead limiting the number of validators that attest per epoch, which bounds the signatures that a block has to carry.
+
+RATIONALE:
+### Why not wait for proof aggregation? EIP-8530 requires proposers to obtain a STARK proof covering the attestations in each block. Carrying individual signatures removes proof generation and merging from the block-production path, so the post-quantum migration does not wait for the prover. This EIP is meant to be temporary. Once aggregation is ready, every validator can attest in every epoch again and the attesting set can be removed. ### Why not raise the minimum activation balance instead? A high minimum balance would also bound the number of attesters, but it would push small validators out of the
+
+
 === EIP-3416 ===
 TITLE: Median Gas Premium
 TYPE: Standards Track Core
@@ -7901,7 +7921,7 @@ SUMMARY:
 This EIP modifies the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` to apply the [EIP-3607](./eip-3607.md) account-code restriction, except for delegation indicators specified by [EIP-7702](./eip-7702.md). After performing ECDSA public key recovery, the precompile returns the recovered address only if its current raw account code is empty, or exactly an EIP-7702 delegation indicator. Otherwise, it returns empty output, the same result `ecRecover` already returns when recovery fails. An account that fails this check can still make `ecRecover` return its address for a single signature, by marking that signature in its own transient storage ([EIP-1153](./eip-1153.md)).
 
 SPECIFICATION:
-### Modified `ecRecover` Behavior Starting at the activation of this EIP, the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` must perform the following steps. Recovery failure and a rejected code check without a vouch both return empty output with `success = 1`. 1. Consume `3000` gas. If the gas is insufficient, halt for out of gas. 2. Perform ECDSA public key recovery from the input `(hash, v, r, s)` as currently specified. If recovery fails, return empty output. 3. If recovery succeeds, compute the code-check cost from [EIP-8038](./eip-8038.md). Cold or warm comes from `accessed_addresses`, before the account is read. This
+### Modified `ecRecover` Behavior Starting at the activation of this EIP, the `ecRecover` precompile at address `0x0000000000000000000000000000000000000001` must perform the following steps. Recovery failure and a rejected code check without a vouch both return empty output with `success = 1`. 1. Consume `2800` gas. If the gas is insufficient, halt for out of gas. 2. Perform ECDSA public key recovery from the input `(hash, v, r, s)` as currently specified. If recovery fails, return empty output. This includes an input that is rejected before recovery, because `v` is malformed or `r` or `s` is out of range. 3.
 
 MOTIVATION:
 EOAs can use [EIP-7702](./eip-7702.md) as a bridge to post-quantum authorization. After migration, the account has regular deployed code instead of an EIP-7702 delegation indicator `0xef0100 || delegate_address`, so [EIP-3607](./eip-3607.md) disables protocol-level ECDSA transaction origination. However, `ecRecover` ignores account state. A quantum-capable attacker deriving the old ECDSA private key could still authorize token transfers through contracts, including [ERC-20](./eip-20.md) `permit` implementations ([ERC-2612](./eip-2612.md)). This EIP applies the same rule to `ecRecover`: recovery returns empty output when the account has non-empty raw code that is not a valid EIP-7702 delegation indicator. As a result, after the account has migrated to post-quantum authorization,
@@ -11752,20 +11772,23 @@ RATIONALE:
 
 
 === EIP-1930 ===
-TITLE: CALLs with strict gas semantic. Revert if not enough gas available.
+TITLE: Gas-Guaranteed CALL Variants
 TYPE: Standards Track Core
-STATUS: Stagnant
+STATUS: Draft
 CREATED: 2019-04-10
-REQUIRES: 
+REQUIRES: 1, 5, 0, ,,  , 8, 0, 3, 7, ,,  , 8, 1, 4, 1
 
 SUMMARY:
-The current CALL, DELEGATE_CALL, STATIC_CALL opcode do not enforce the gas being sent, they simply consider the gas value as a maximum. This pose serious problem for applications that require the call to be executed with a precise amount of gas. This is for example the case for meta-transaction where the contract needs to ensure the call is executed exactly as the signing user intended. But this is also the case for common use cases, like checking "on-chain" if a smart contract support a specific interface (via [EIP-165](./eip-165.md) for example). The solution presented here is to add new
+This EIP adds three opcodes, `GUARANTEEDGASCALL`, `GUARANTEEDGASDELEGATECALL` and `GUARANTEEDGASSTATICCALL`. They behave exactly like `CALL`, `DELEGATECALL` and `STATICCALL`, except that the gas argument is a requirement instead of a maximum: if, after all charges the call makes before entering the callee, the calling frame cannot forward the requested amount under the all-but-one-64th rule of [EIP-150](./eip-150.md), the calling frame halts exceptionally instead of running the callee with less gas. Under [EIP-8037](./eip-8037.md), the guarantee applies to execution gas (`gas_left`); the state-gas reservoir is forwarded on top, as it already is for `CALL`. In an [EIP-8141](./eip-8141.md) frame transaction, where state gas comes
 
 SPECIFICATION:
-There are 2 possibilities a) one is to add opcode variant that have a stricter gas semantic b) The other is to consider a specific gas value range (one that have never been used before) to have strict gas semantic, while leaving other values as before Here are the details description #### option a) - add a new variant of the CALL opcode where the gas specified is enforced so that if the gas left at the point of call is not enough to give the specified gas to the destination, the current call revert - add a
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Parameters | Name | Value | Counterpart | Stack input | |---|---|---|---| | `GUARANTEEDGASCALL` | `0xe0` | `CALL` (`0xf1`) | `gas`, `state_gas`, `address`, `value`, `args_offset`, `args_size`, `ret_offset`, `ret_size` | | `GUARANTEEDGASDELEGATECALL` | `0xe1` | `DELEGATECALL` (`0xf4`) | `gas`, `state_gas`, `address`, `args_offset`, `args_size`, `ret_offset`, `ret_size` | | `GUARANTEEDGASSTATICCALL` | `0xe2` | `STATICCALL` (`0xfa`) | `gas`, `address`, `args_offset`, `args_size`, `ret_offset`, `ret_size` | The free bytes
+
+MOTIVATION:
+The gas argument of the existing `CALL` family is a maximum. Since [EIP-150](./eip-150.md), a call that asks for more gas than the calling frame can forward is not an error: the callee runs with all but one 64th of what is left, and the caller continues with the rest. Whoever chooses the transaction gas limit can therefore make an inner call run out of gas on purpose while the outer frame completes. Many contracts need the opposite guarantee. A meta-transaction forwarder, a smart contract wallet, a relayer, a bridge executor or a keeper acts on behalf of someone
 
 RATIONALE:
-Currently the gas specified as part of these opcodes is simply a maximum value. And due to the behavior of [EIP-150](./eip-150.md) it is possible for an external call to be given less gas than intended (less than the gas specified as part of the CALL) while the rest of the current call is given enough to continue and succeed. Indeed since with EIP-150, the external call is given at max ```G - Math.floor(G/64)``` where G is the gasleft() at the point of the CALL, the rest of the current call is given ```Math.floor(G/64)``` which can be plenty enough
+### Why the EVM, and not a `gasleft()` check in the language The objection raised in 2019 was that the requirement can be met with existing opcodes, for example `require(gasleft() >= X)` before the call. That check is not sufficient, for two reasons. First, it ignores the 63/64 rule. If `gasleft()` returns exactly `X` before the call, the callee receives at most 63/64 of what is left after the call's own charges, which is less than `X`. The check must be `(gasleft() - E) - floor((gasleft() - E) / 64) >= X` for some `E`. Second, `E` must
 
 
 === EIP-6051 ===
