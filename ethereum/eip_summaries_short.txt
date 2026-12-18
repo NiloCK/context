@@ -1474,7 +1474,7 @@ TITLE: Post-Quantum Material Registration
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-11-02
-REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2
+REQUIRES: 7, 0, 0, 2, ,,  , 7, 2, 5, 1, ,,  , 7, 6, 8, 5, ,,  , 7, 7, 3, 2, ,,  , 7, 9, 9, 7
 
 SUMMARY:
 This EIP adds an [EIP-7685](./eip-7685.md) request type and a predeploy contract with which the execution address in a validator's withdrawal credentials can commit 80

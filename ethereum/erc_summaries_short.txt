@@ -4771,7 +4771,7 @@ SUMMARY:
 This EIP defines the Regulatory Compliance Protocol (RCP), a shared definitional layer that assigns explicit legal effect to regulatory enforcement actions on tokenized assets,
 
 SPECIFICATION:
-The substantive content of this EIP is a framework in two parts: a closed taxonomy of six regulatory actions (defined in the Regulatory Action
+The key words "MUST" and "MUST NOT" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The substantive
 
 MOTIVATION:
 ### The Missing Vocabulary (Observable Today) Existing Ethereum security token standards route legally distinct enforcement movements through one privileged transfer function. [ERC-3643](./eip-3643.md) gives a
