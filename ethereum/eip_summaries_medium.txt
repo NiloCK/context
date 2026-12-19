@@ -6836,23 +6836,23 @@ A 5 ETH base reward was chosen as a middle ground between wanting to prevent too
 
 
 === EIP-6493 ===
-TITLE: SSZ transaction signature scheme
+TITLE: SSZ signature scheme
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2023-02-24
 REQUIRES: 8526
 
 SUMMARY:
-This EIP defines a signature scheme for native [Simple Serialize (SSZ)](https://github.com/ethereum/consensus-specs/blob/b3e83f6691c61e5b35136000146015653b22ed38/ssz/simple-serialize.md) encoded transactions.
+This EIP defines a signature scheme for [Simple Serialize (SSZ)](https://github.com/ethereum/consensus-specs/blob/b3e83f6691c61e5b35136000146015653b22ed38/ssz/simple-serialize.md) objects.
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Existing definitions Definitions from existing specifications that are used throughout this document are replicated
 
 MOTIVATION:
-Existing RLP transactions derive their signing hash from their serialization. For native SSZ transactions, it is idiomatic to base the signing hash on `hash_tree_root` instead. This also unlocks the forward compatibility benefits of SSZ [`ProgressiveContainer`](./eip-7495.md).
+Existing RLP transactions derive their signing hash from their serialization. For SSZ objects, it is idiomatic to base the signing hash on `hash_tree_root` instead. This also unlocks the forward compatibility benefits of SSZ [`ProgressiveContainer`](./eip-7495.md).
 
 RATIONALE:
-RLP transactions are hashed separately for signing (`sig_hash`), for their unique RPC transaction identifier (`tx_hash`), for the Merkle-Patricia Trie (MPT) backing the execution block header's `transactions_root`, and as an SSZ `ByteList` in the consensus `ExecutionPayload`. The SSZ signature scheme avoids hashing a transaction in more than one representation. It
+### Why a prefix? Formats of signed data are told apart by their first byte: a transaction type (`0x00` to `0x7f`), `0x19` for a message, or the start of an RLP list (`0xc0` to `0xff`). The prefix is a first byte that none of them uses. ### Why follow
 
 
 === EIP-8080 ===
