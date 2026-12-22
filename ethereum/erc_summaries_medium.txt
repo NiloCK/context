@@ -561,7 +561,7 @@ RATIONALE:
 === ERC-8226 ===
 TITLE: Regulated Agent Mandate
 TYPE: Standards Track ERC
-STATUS: Draft
+STATUS: Review
 CREATED: 2026-04-12
 REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
 
@@ -10207,7 +10207,7 @@ The `IAccessControlRegistry` interface aims to provide a standardized way to man
 === ERC-8376 ===
 TITLE: Token Launch Abuse Detection and Remediation
 TYPE: Standards Track ERC
-STATUS: Review
+STATUS: Last Call
 CREATED: 2026-08-07
 REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 2, 1, 4, ,,  , 7, 9, 9, 7
 

@@ -1674,7 +1674,7 @@ RATIONALE:
 
 === EIP-8560 ===
 TITLE: Temporarily Disable Attester Slashings
-TYPE: Informational 
+TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-12-16
 REQUIRES: 
@@ -9915,7 +9915,7 @@ SUMMARY:
 This EIP renames the `SELFDESTRUCT` opcode to `SENDALL`, and replaces its functionality. The new functionality will be only to send all Ether in the
 
 SPECIFICATION:
-* The `SELFDESTRUCT` opcode is renamed to `SENDALL`, and now only immediately moves all ETH in the account to the target; it no longer
+* The `SELFDESTRUCT` opcode is renamed to `SENDALL`, and now only immediately moves all ETH in the account to the beneficiary taken from the
 
 MOTIVATION:
 The `SELFDESTRUCT` opcode requires large changes to the state of an account, in particular removing all code and storage. This will not be possible

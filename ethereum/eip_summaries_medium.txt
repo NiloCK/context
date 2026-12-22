@@ -1674,7 +1674,7 @@ RATIONALE:
 
 === EIP-8560 ===
 TITLE: Temporarily Disable Attester Slashings
-TYPE: Informational 
+TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-12-16
 REQUIRES: 
@@ -9912,10 +9912,10 @@ CREATED: 2022-02-03
 REQUIRES: 
 
 SUMMARY:
-This EIP renames the `SELFDESTRUCT` opcode to `SENDALL`, and replaces its functionality. The new functionality will be only to send all Ether in the account to the caller.
+This EIP renames the `SELFDESTRUCT` opcode to `SENDALL`, and replaces its functionality. The new functionality will be only to send all Ether in the account to the beneficiary.
 
 SPECIFICATION:
-* The `SELFDESTRUCT` opcode is renamed to `SENDALL`, and now only immediately moves all ETH in the account to the target; it no longer destroys code or storage or alters the nonce * All refunds related to `SELFDESTRUCT` are removed
+* The `SELFDESTRUCT` opcode is renamed to `SENDALL`, and now only immediately moves all ETH in the account to the beneficiary taken from the stack, then halts execution as `SELFDESTRUCT` does; it no longer destroys code or storage or alters the nonce * All refunds related to `SELFDESTRUCT` are
 
 MOTIVATION:
 The `SELFDESTRUCT` opcode requires large changes to the state of an account, in particular removing all code and storage. This will not be possible in the future with Verkle trees: Each account will be stored in many different account keys, which will not be obviously connected to the root

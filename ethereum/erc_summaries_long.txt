@@ -561,12 +561,12 @@ RATIONALE:
 === ERC-8226 ===
 TITLE: Regulated Agent Mandate
 TYPE: Standards Track ERC
-STATUS: Draft
+STATUS: Review
 CREATED: 2026-04-12
 REQUIRES: 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1
 
 SUMMARY:
-This standard defines a compliance delegation layer for AI agents operating on tokenized regulated assets. It specifies how a verified principal can delegate scoped, time-bounded, and financially limited authority to an on-chain agent, and how a regulated token, or the principal's own account, verifies the mandate on each agent-initiated action. Regulated Agent Mandate Standard, or RAMS, is agnostic to the agent identity system, the token standard, and the token compliance framework. It works with any agent identity system (such as [ERC-8004](./eip-8004.md)), any token standard ([ERC-20](./eip-20.md), [ERC-721](./eip-721.md), [ERC-1155](./eip-1155.md)), and any regulated token standard (such as [ERC-7943](./eip-7943.md) or [ERC-3643](./eip-3643.md)).
+This standard defines a compliance delegation layer for AI agents operating on tokenized regulated assets. It specifies how a verified principal can delegate scoped, time-bounded, and financially limited authority to an on-chain agent, and how a regulated token, or the principal's own account, verifies the mandate on each agent-initiated action. Regulated Agent Mandate Standard, or RAMS, is agnostic to the agent identity system, the token standard, and the token compliance framework. It works with any agent identity system, any token standard ([ERC-20](./eip-20.md), [ERC-721](./eip-721.md), [ERC-1155](./eip-1155.md)), and any regulated token standard (such as [ERC-7943](./eip-7943.md) or [ERC-3643](./eip-3643.md)).
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. The registry MUST implement [ERC-165](./eip-165.md) and return true for the `IAgentMandate` interface ID, `0x5aa4c7e4`. A compliance provider MUST implement [ERC-165](./eip-165.md) and return true for the `IComplianceProvider` interface ID, `0xfa2a39b3`. An `IAgentExecutor` does not need [ERC-165](./eip-165.md). Revert conditions in this standard are normative. Except for `MandateBlocked`, the error selectors that signal them are implementation-defined. RAMS defines three interfaces. `IAgentExecutor` is OPTIONAL. Implementations SHOULD deploy each
@@ -10207,7 +10207,7 @@ The `IAccessControlRegistry` interface aims to provide a standardized way to man
 === ERC-8376 ===
 TITLE: Token Launch Abuse Detection and Remediation
 TYPE: Standards Track ERC
-STATUS: Review
+STATUS: Last Call
 CREATED: 2026-08-07
 REQUIRES: 2, 0, ,,  , 1, 6, 5, ,,  , 2, 1, 4, ,,  , 7, 9, 9, 7
 
