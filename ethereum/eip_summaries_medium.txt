@@ -9907,7 +9907,7 @@ With this scheme, we could continue to price these operations based on the 'norm
 === EIP-4758 ===
 TITLE: Deactivate SELFDESTRUCT
 TYPE: Standards Track Core
-STATUS: Stagnant
+STATUS: Draft
 CREATED: 2022-02-03
 REQUIRES: 
 
