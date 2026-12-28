@@ -3126,6 +3126,26 @@ RATIONALE:
 ### Why not a new transaction type? This EIP suggests a new type of object -- the "withdrawal operation" -- as it has special semantics different from other existing types of EVM transactions. Operations are initiated by the overall system, rather than originating from end users like typical transactions.
 
 
+=== EIP-8588 ===
+TITLE: Disable Post-Quantum Material Registration
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-27
+REQUIRES: 7, 6, 8, 5, ,,  , 7, 9, 2, 8, ,,  , 8, 4, 8, 3
+
+SUMMARY:
+At a fixed timestamp, this EIP disables the two [EIP-8483](./eip-8483.md) post-quantum (PQ) registration request contracts with one system call each, and ends the per-block system calls that dequeue their requests. From the first block at or after that timestamp, the contracts accept no requests and the execution layer produces
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Constants | Name | Value | Comment | | - | - | -
+
+MOTIVATION:
+[EIP-8483](./eip-8483.md) collects PQ material for validators and builders ahead of the fork that uses it. Once that collection ends, the contracts should stop accepting requests, and the execution layer should stop calling them in every block. Both contracts have an inhibitor for this purpose, which only a system call
+
+RATIONALE:
+### Using the inhibitor The inhibitor is part of the deployed contracts, so disabling them needs no new contract code and no change to their state other than one storage slot each. Once it is set, every request reverts in the contract. ### Disabling before transactions The contracts are
+
+
 === EIP-8538 ===
 TITLE: Precompiles for SLH-DSA Verification
 TYPE: Standards Track Core

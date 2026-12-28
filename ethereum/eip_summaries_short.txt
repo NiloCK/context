@@ -3126,6 +3126,26 @@ RATIONALE:
 ### Why not a new transaction type? This EIP suggests a new type of object -- the "withdrawal operation" -- as it has special
 
 
+=== EIP-8588 ===
+TITLE: Disable Post-Quantum Material Registration
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-27
+REQUIRES: 7, 6, 8, 5, ,,  , 7, 9, 2, 8, ,,  , 8, 4, 8, 3
+
+SUMMARY:
+At a fixed timestamp, this EIP disables the two [EIP-8483](./eip-8483.md) post-quantum (PQ) registration request contracts with one system call each, and ends the per-block
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to
+
+MOTIVATION:
+[EIP-8483](./eip-8483.md) collects PQ material for validators and builders ahead of the fork that uses it. Once that collection ends, the contracts should stop accepting
+
+RATIONALE:
+### Using the inhibitor The inhibitor is part of the deployed contracts, so disabling them needs no new contract code and no change to
+
+
 === EIP-8538 ===
 TITLE: Precompiles for SLH-DSA Verification
 TYPE: Standards Track Core
