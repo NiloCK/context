@@ -6755,7 +6755,7 @@ TITLE: Agent Service Order Amendments
 TYPE: Standards Track ERC
 STATUS: Draft
 CREATED: 2026-10-18
-REQUIRES: 2, 0, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 2, 0, 9, 8, ,,  , 8, 0, 0, 1
+REQUIRES: 2, 0, ,,  , 1, 5, 0, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 2, 0, 9, 8, ,,  , 8, 0, 0, 1
 
 SUMMARY:
 This ERC specifies `ORDER_AMENDMENT_V1`, a profile over [ERC-8001](./eip-8001.md) for bilateral changes to an existing service order. Both parties accept a complete replacement terms commitment tied to the current order revision and amendment nonce. Supplemental funding and revision activation succeed together or leave the order and funds unchanged. Coordination-attempt status
