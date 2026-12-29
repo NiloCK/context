@@ -4585,21 +4585,21 @@ The specification was designed to complement and mirror the ERC-20 specification
 === ERC-8107 ===
 TITLE: ENS Trust Registry for Agent Coordination
 TYPE: Standards Track ERC
-STATUS: Review
+STATUS: Last Call
 CREATED: 2025-12-16
 REQUIRES: 1, 3, 7, ,,  , 1, 6, 5, ,,  , 7, 1, 2, ,,  , 1, 2, 7, 1, ,,  , 5, 2, 6, 7, ,,  , 8, 0, 0, 1
 
 SUMMARY:
-This ERC defines a **Trust Registry** that enables agents to establish and query transitive trust relationships using ENS names as identifiers. Trust is expressed at four levels (Unknown, None, Marginal, Full) and propagates along certification paths, adopting the trust levels and path model of the OpenPGP web of trust
+This ERC defines a Trust Registry in which agents, identified by ENS names, sign trust attestations about one another, and [ERC-8001](./eip-8001.md) coordinators admit participants by verifying a trust path from a chosen gatekeeper. It follows the OpenPGP web of trust model. It specifies the [EIP-712](./eip-712.md) attestation format and its
 
 SPECIFICATION:
-The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Overview This ERC specifies: * Trust levels and their semantics * Denial, independent of
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). ### Trust Levels Implementations MUST use the canonical enum: ```solidity enum TrustLevel { Unknown, //
 
 MOTIVATION:
-[ERC-8001](./eip-8001.md) defines minimal primitives for multi-party agent coordination and defers everything above them, including reputation, to modules. Its Security Considerations name the gap directly: > "Equivocation: A participant can sign conflicting intents. Mitigate with module-level slashing or reputation." and its Motivation sets the boundary: > "Privacy, thresholds, bonding, and
+[ERC-8001](./eip-8001.md) defines primitives for multi-party agent coordination and leaves reputation and trust to modules. This ERC is that module. Before coordinating, agents need answers to: 1. **"Should I include this agent in my coordination?"** — Participant selection 2. **"Can I trust this agent's judgement about other agents?"** — Transitive
 
 RATIONALE:
-### Why ENS Instead of a New Identity System? ENS is finalised [ERC-137](./eip-137.md), battle-tested, and widely adopted. Creating a new identity system would: * Add dependency on draft standards * Fragment the identity ecosystem * Require new adoption efforts ENS provides everything needed: stable identifiers, ownership semantics, and extensibility.
+### Why ENS Instead of a New Identity System? ENS is finalised ([ERC-137](./eip-137.md)), widely deployed, and already provides identifiers that survive key rotation, ownership through `owner()` and `isApprovedForAll()`, and subdomains for protocol-issued agent identities. Agent registries that represent each agent as an [ERC-721](./eip-721.md) token can be consumed through an
 
 
 === ERC-7786 ===
