@@ -1304,6 +1304,26 @@ CREATED: 2017-04-25
 REQUIRES: 
 
 
+=== EIP-8576 ===
+TITLE: PQ Light Client Verification
+TYPE: Standards Track Networking
+STATUS: Draft
+CREATED: 2026-12-22
+REQUIRES: 7, 7, 3, 2, ,,  , 8, 5, 5, 8
+
+SUMMARY:
+This EIP defines how light clients follow the beacon chain once PQ Orbit ([EIP-8558](./eip-8558.md)) has removed the sync committee. A light client holds the core of the current epoch, as the beacon state commits to it: every core member with its validator index, XMSS public key and effective balance.
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The executable specification is the PQ light client feature of the consensus specifications, `specs/_features/eip8576/light-client/`, with
+
+MOTIVATION:
+Today wallets, bridges and exchanges verify beacon data through sync committees. PQ Orbit removes them, and no successor is specified: the post-quantum roadmap lists the replacement as to be defined. Without one, every light client and bridge either stops at the fork or falls back to trusted RPC. An
+
+RATIONALE:
+**A core root per attesting set.** The state of a block of epoch `e` commits to the core of `e + 1` through its attesting sets. A light client that holds the core of `e` confirms a block of `e` and reads the next core from that block's state,
+
+
 === EIP-7889 ===
 TITLE: Emit log on revert
 TYPE: Standards Track Core
@@ -5784,6 +5804,26 @@ The gas argument of the existing `CALL` family is a maximum. Since [EIP-150](./e
 
 RATIONALE:
 ### Why the EVM, and not a `gasleft()` check in the language The objection raised in 2019 was that the requirement can be met with existing opcodes, for example `require(gasleft() >= X)` before the call. That check is not sufficient, for two reasons. First, it ignores the 63/64 rule.
+
+
+=== EIP-8586 ===
+TITLE: Application Code for Keyed Accounts
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-24
+REQUIRES: 7, 7, 0, 2, ,,  , 7, 8, 5, 1, ,,  , 8, 0, 3, 7, ,,  , 8, 1, 4, 1
+
+SUMMARY:
+[EIP-7702](./eip-7702.md) delegation allows EOAs to authorize other parties to perform actions on the account's behalf and to enforce restrictions of such actions. Wallets, applications and deployed delegate contracts are built on these flows, so they must keep working when accounts move to post-quantum keys. However, [EIP-8141](./eip-8141.md) moves an account
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. Names that this EIP does not define have their meaning from EIP-7702, EIP-7851, [EIP-8037](./eip-8037.md) and
+
+MOTIVATION:
+EIP-8141 lets an EOA move to a post-quantum key in one frame transaction, which the old ECDSA key and the new key both authenticate. Its set-key operation stores the new key in the account's storage and sets the account's code to `0xef0101 || DEFAULT_ACCOUNT`. `DEFAULT_ACCOUNT` is a reserved address
+
+RATIONALE:
+The indicator keeps the shape of the other delegation indicators, 23 bytes with the address of the executed code in the last 20. Its prefix says that the default code authenticates the account. A client therefore learns from the account's code alone which code each frame and call executes,
 
 
 === EIP-4488 ===
@@ -11152,6 +11192,26 @@ RATIONALE:
 **Generic Field and Curve.** Many important optimizations are independent of the field and curve used. Some missed specific optimizations are: * Reductions specific to the binary structure of the field prime. * Precomputation of Montgomery factors. * Precomputation of multiples of certain popular points like the generator. * Special
 
 
+=== EIP-8585 ===
+TITLE: Codeless Post-Quantum EOAs
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-20
+REQUIRES: 1, 0, 1, 4, ,,  , 2, 9, 2, 9, ,,  , 7, 7, 0, 2, ,,  , 8, 0, 3, 7, ,,  , 8, 0, 3, 8, ,,  , 8, 1, 4, 1
+
+SUMMARY:
+Crypto-agility requires the protocol to support new cryptographic signature schemes and to let accounts switch between them. This EIP allows users to create externally owned accounts (EOAs) using any scheme that has a verifier in the sense of frame transactions, and to rotate their keys. By EOA, we mean
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in RFC 2119 and RFC 8174. ### Constants | Name | Value | | --- | --- | | `MAGIC` |
+
+MOTIVATION:
+Today, an EOA can authenticate only with ECDSA over secp256k1, so its security rests on a single elliptic-curve and signature scheme. However, Ethereum needs to move to post-quantum security and be crypto-agile. This requires solving three problems: (1) creation of new accounts, where the user can choose the cryptographic
+
+RATIONALE:
+Frame transactions already carry proofs for any signature scheme and already run the default code for EOAs, so this EIP extends them rather than adding a new transaction type. The default code authenticates an EOA by its keystore record or derived address, and the default code flag lets a
+
+
 === EIP-7873 ===
 TITLE: EOF - TXCREATE and InitcodeTransaction type
 TYPE: Standards Track Core
@@ -11190,6 +11250,26 @@ The contract size limit was introduced as a measure against DoS attacks. `JUMPDE
 
 RATIONALE:
 The 64 KiB limit is over 2x of existing limit, while it is not a significant increase, it is the realistic increase given the limitations of initcode. In EOF deployment the to-be-deployed code is stored as a section ("subcontainer"), which has a size limit of 64 KiB, therefore it
+
+
+=== EIP-8581 ===
+TITLE: Post-Quantum Validator Key Rotation
+TYPE: Standards Track Core
+STATUS: Draft
+CREATED: 2026-12-18
+REQUIRES: 7, 6, 8, 5, ,,  , 8, 4, 8, 3, ,,  , 8, 5, 3, 0
+
+SUMMARY:
+[EIP-8530](./eip-8530.md) gives every validator an eXtended Merkle Signature Scheme (XMSS) public key and a verifiable random function (VRF) root, and neither can be changed afterwards. This EIP lets the validator's execution address replace both in place. It keeps the registration request and system contract of [EIP-8483](./eip-8483.md) in use after
+
+SPECIFICATION:
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). This EIP is meant for the fork after the one that activates EIP-8530. It can
+
+MOTIVATION:
+An XMSS key is consumable. It is a tree of one-time keys, called leaves, and its signer must never sign two different messages at the same leaf. Unlike a BLS key, it can therefore need replacing while its validator is still validating: * The leaves run out. The [Izar
+
+RATIONALE:
+### Prior discussion This EIP specifies a mechanism that was outlined before it. Replacing a validator key at once and keeping the old key for a while, so that it can still be slashed, was suggested in the discussion of native distributed validators on Ethereum Research in January 2026.
 
 
 === EIP-3026 ===
