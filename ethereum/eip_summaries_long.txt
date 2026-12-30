@@ -4010,13 +4010,13 @@ TITLE: Frame Transaction
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-01-29
-REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 7, 6, ,,  , 7, 9, 9, 7, ,,  , 8, 0, 3, 7, ,,  , 8, 5, 6, 5
+REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 6, 4, 9, 3, ,,  , 6, 7, 8, 0, ,,  , 7, 4, 9, 5, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 1, 6, ,,  , 7, 9, 7, 6, ,,  , 7, 9, 9, 7, ,,  , 8, 0, 1, 6, ,,  , 8, 0, 3, 7, ,,  , 8, 2, 4, 6, ,,  , 8, 5, 2, 6, ,,  , 8, 5, 6, 5
 
 SUMMARY:
 Adds a new transaction whose validity and gas payment can be defined abstractly. This is achieved by decomposing the transaction into a sequence of *frames* which are contract calls that validate the transaction, approve gas payment, and execute standard user operations.
 
 SPECIFICATION:
-### Constants | Name | Value | |----------------------------|-------------------| | `FRAME_TX_TYPE` | `0x06` | | `FRAME_TX_INTRINSIC_COST` | `9000` | | `FRAME_TX_PER_FRAME_COST` | `475` | | `PROOF_FLOOR_GAS_PER_BYTE` | `48` | | `ENTRY_POINT` | `address(0xaa)` | | `EXPIRY_VERIFIER` | `0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf` | | `EXPIRY_DATA_LENGTH` | `8` | | `MAX_FRAMES` | `64` | | `SECP256K1N` | `0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141` | | `SECP256K1_VERIFIER` | `address(0x81a1)` | | `LEANSPHINCS_VERIFIER` | `address(0x81a3)` | | `SET_DELEGATE_SELECTOR` | `0x00` | | `SET_DELEGATE_DATA_LENGTH` | `21` | | `DEFAULT_ACCOUNT` | `address(0x8141)` | | `SET_KEY_SELECTOR` | `0x01` | | `KEY_SLOT` | `0x4cf110af0614b7abfdf5bfd60516d2af6541bc1d8bea938b4179b8d8c495c500` | | `VOUCH_SELECTOR` | `0x02` | | `VOUCH_DATA_LENGTH` | `65` |
+### Constants | Name | Value | |----------------------------|-------------------| | `FRAME_TX_TYPE` | `0x06` | | `DOMAIN_FRAME_TX` | `DomainType('0x06000008')` | | `FRAME_TX_INTRINSIC_COST` | `9000` | | `FRAME_TX_PER_FRAME_COST` | `475` | | `PROOF_FLOOR_GAS_PER_BYTE` | `48` | | `ENTRY_POINT` | `address(0xaa)` | | `EXPIRY_VERIFIER` | `0x81413f0cF12e9b6a49B1D0439E081c577D57FfFf` | | `EXPIRY_DATA_LENGTH` | `8` | | `MAX_FRAMES` | `64` | | `MAX_TOPICS_PER_LOG` | `4` | | `SECP256K1N` | `0xfffffffffffffffffffffffffffffffebaaedce6af48a03bbfd25e8cd0364141` | | `SECP256K1_VERIFIER` | `address(0x81a1)` | | `LEANSPHINCS_VERIFIER` | `address(0x81a3)` | | `SET_DELEGATE_SELECTOR` | `0x00` | | `SET_DELEGATE_DATA_LENGTH` | `21` | | `DEFAULT_ACCOUNT` | `address(0x8141)` | | `SET_KEY_SELECTOR` | `0x01` | | `KEY_SLOT` | `0x4cf110af0614b7abfdf5bfd60516d2af6541bc1d8bea938b4179b8d8c495c500` |
 
 MOTIVATION:
 The frame transaction type offers UX and security benefits across many areas: - it provides a native off-ramp from the elliptic curve based cryptographic system used to authenticate transactions today, to post-quantum (PQ) secure systems. - accounts are unlinked from their ECDSA keys, allowing native key rotation - smart accounts become simpler and therefore safer by natively providing batch call processing - alternative fee payment schemes are supported without centralized, third party relayers - the default account gives the protocol an even stronger guarantee on the lowest common denominator of account functionality Ultimately, frame transactions realize the original
@@ -10469,19 +10469,19 @@ TITLE: Post-Quantum Consensus Signatures
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-12-03
-REQUIRES: 7, 7, 3, 2, ,,  , 8, 0, 2, 5, ,,  , 8, 2, 0, 5, ,,  , 8, 4, 8, 3
+REQUIRES: 7, 7, 3, 2, ,,  , 8, 3, 9, 0, ,,  , 8, 4, 8, 3
 
 SUMMARY:
-This EIP replaces the Boneh-Lynn-Shacham (BLS) signature scheme with the eXtended Merkle Signature Scheme (XMSS) for consensus signatures. XMSS is a hash-based signature scheme that is believed to be post-quantum secure. Because XMSS has no native aggregation, scalable transparent argument of knowledge (STARK) proofs replace aggregate signatures. Before the fork, validators and builders submit their XMSS keys through [EIP-8483](./eip-8483.md) post-quantum material registration. At the fork, those that registered switch to their XMSS keys, and those that did not are exited.
+This EIP replaces the Boneh-Lynn-Shacham (BLS) signature scheme with the eXtended Merkle Signature Scheme (XMSS) for consensus signatures. XMSS is a hash-based signature scheme that is believed to be post-quantum secure. Before the fork, validators and builders submit their XMSS keys through [EIP-8483](./eip-8483.md) post-quantum material registration. At the fork, those that registered switch to their XMSS keys, and those that did not are exited.
 
 SPECIFICATION:
-### Keys and Signatures XMSS public keys replace BLS public keys in validator and builder structures, and XMSS signatures replace BLS signatures in signed messages. Each message is signed at a leaf (one-time key pair) that depends on the message. Most messages use a leaf derived from their slot and type. Attestations use a leaf derived from their target epoch. Builder bids use any unused leaf from a range reserved for bids, so a builder can bid more than once per slot. Messages without a leaf of their own, such as preregistrations and voluntary exits, use any unused
+### Keys and Signatures XMSS public keys replace BLS public keys in validator and builder structures, and XMSS signatures replace BLS signatures in signed messages. Each signature is made at a leaf (one-time key pair) and includes the index of that leaf. Signers keep a counter and sign each message at the next unused leaf. Verifiers accept a signature at any leaf. ### RANDAO Reveals A verifiable random function (VRF) root is added to the validator structure. It is the root of a Merkle tree with one leaf per slot, each committing to a secret value for that
 
 MOTIVATION:
 The consensus layer relies on BLS signatures, which a cryptographically relevant quantum computer (CRQC) could forge, allowing an attacker to sign messages on behalf of any validator. The protocol must switch to a post-quantum signature scheme before there is a credible threat. This EIP defines the minimal set of changes required to switch to XMSS signatures.
 
 RATIONALE:
-### Why XMSS? Hash-based signatures depend only on the security of hash functions, among the most conservative cryptographic assumptions. This EIP uses leanXMSS, a variant of XMSS designed for Ethereum consensus, with small public keys, and with signatures that are efficient to prove in a STARK. XMSS is stateful, since signing two different messages at the same leaf compromises it, but assigning most messages a fixed leaf makes this manageable. Compared with SPHINCS+, the stateless alternative, XMSS signatures are about a third of the size and about three times faster to prove in a STARK with current implementations.
+### Why XMSS? Hash-based signatures depend only on the security of hash functions, among the most conservative cryptographic assumptions. This EIP uses leanXMSS, a variant of XMSS designed for Ethereum consensus, with small public keys, and with signatures that are efficient to prove in a scalable transparent argument of knowledge (STARK). XMSS is stateful, since signing two different messages at the same leaf compromises it, but a counter of used leaves makes this manageable. Compared with SPHINCS+, the stateless alternative, XMSS signatures are about a third of the size and about three times faster to prove in a
 
 
 === EIP-969 ===

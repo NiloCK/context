@@ -4010,13 +4010,13 @@ TITLE: Frame Transaction
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-01-29
-REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 7, 6, ,,  , 7, 9, 9, 7, ,,  , 8, 0, 3, 7, ,,  , 8, 5, 6, 5
+REQUIRES: 1, 5, 5, 9, ,,  , 2, 7, 1, 8, ,,  , 2, 7, 8, 0, ,,  , 3, 5, 2, 9, ,,  , 3, 6, 0, 7, ,,  , 4, 8, 4, 4, ,,  , 6, 4, 9, 3, ,,  , 6, 7, 8, 0, ,,  , 7, 4, 9, 5, ,,  , 7, 5, 9, 4, ,,  , 7, 7, 0, 2, ,,  , 7, 7, 0, 8, ,,  , 7, 7, 7, 8, ,,  , 7, 8, 2, 5, ,,  , 7, 8, 5, 1, ,,  , 7, 9, 1, 6, ,,  , 7, 9, 7, 6, ,,  , 7, 9, 9, 7, ,,  , 8, 0, 1, 6, ,,  , 8, 0, 3, 7, ,,  , 8, 2, 4, 6, ,,  , 8, 5, 2, 6, ,,  , 8, 5, 6, 5
 
 SUMMARY:
 Adds a new transaction whose validity and gas payment can be defined abstractly. This is achieved by decomposing the transaction into a sequence of
 
 SPECIFICATION:
-### Constants | Name | Value | |----------------------------|-------------------| | `FRAME_TX_TYPE` | `0x06` | | `FRAME_TX_INTRINSIC_COST` | `9000` | | `FRAME_TX_PER_FRAME_COST` | `475` | |
+### Constants | Name | Value | |----------------------------|-------------------| | `FRAME_TX_TYPE` | `0x06` | | `DOMAIN_FRAME_TX` | `DomainType('0x06000008')` | | `FRAME_TX_INTRINSIC_COST` | `9000` | |
 
 MOTIVATION:
 The frame transaction type offers UX and security benefits across many areas: - it provides a native off-ramp from the elliptic curve based cryptographic
@@ -10469,7 +10469,7 @@ TITLE: Post-Quantum Consensus Signatures
 TYPE: Standards Track Core
 STATUS: Draft
 CREATED: 2026-12-03
-REQUIRES: 7, 7, 3, 2, ,,  , 8, 0, 2, 5, ,,  , 8, 2, 0, 5, ,,  , 8, 4, 8, 3
+REQUIRES: 7, 7, 3, 2, ,,  , 8, 3, 9, 0, ,,  , 8, 4, 8, 3
 
 SUMMARY:
 This EIP replaces the Boneh-Lynn-Shacham (BLS) signature scheme with the eXtended Merkle Signature Scheme (XMSS) for consensus signatures. XMSS is a hash-based signature scheme
