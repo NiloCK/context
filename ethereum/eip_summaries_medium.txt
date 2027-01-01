@@ -7081,7 +7081,7 @@ CREATED: 2026-08-23
 REQUIRES: 7, 6, 8, 5, ,,  , 8, 4, 8, 3
 
 SUMMARY:
-This EIP introduces a registry-backed execution-layer (EL) system contract for post-quantum validator and builder deposits and top-ups. A validator operator can preregister a configuration for a separate funder to finalize. The EL forwards four funding request types to the consensus layer (CL).
+This EIP introduces a registry-backed execution-layer (EL) system contract for post-quantum validator and builder deposits and top-ups. A validator operator can preregister a configuration for a separate funder to finalize. The EL forwards deposits and top-ups to the consensus layer (CL) using one execution request type for validators and
 
 SPECIFICATION:
 The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119) and [RFC 8174](https://www.rfc-editor.org/rfc/rfc8174). The deposit contract uses the standalone System Registry for occupancy and validator preregistration. ### Constants
